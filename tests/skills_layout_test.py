@@ -980,7 +980,7 @@ with sync_playwright() as p:
 
     # ---------- 25. Cute SD Casual 아케이드 아트 ----------
     meta = pg.evaluate("SOB.api.spriteMeta('sword_s1')")
-    check('SD units render at 3x design resolution', meta['res'] == 3 and meta['w'] == 32 and meta['smooth'], meta)
+    check('SD units render at >=3x design resolution', meta['res'] >= 3 and meta['w'] == 32 and meta['smooth'], meta)
     all_meta = pg.evaluate("""(function(){
       var out = {};
       Object.keys(SOB.cfg.UNITS).forEach(function(k){
@@ -992,7 +992,7 @@ with sync_playwright() as p:
       return out;
     })()""")
     check('all 18 tier sets are smooth SD art with 6 frames',
-          all(all(v == [3, 1, 6] for v in arr) for arr in all_meta.values()), all_meta)
+          all(all(v and v[0] >= 3 and v[1] == 1 and v[2] == 6 for v in arr) for arr in all_meta.values()), all_meta)
     mob_meta = pg.evaluate("""(function(){
       var o = {};
       ['grunt','runner','tank','boss','dealer','die','cardP','chip'].forEach(function(k){
@@ -1002,7 +1002,7 @@ with sync_playwright() as p:
       return o;
     })()""")
     check('monsters, boss, dealer, props are SD art',
-          all(v and v[0] == 3 and v[1] == 1 for v in mob_meta.values()), mob_meta)
+          all(v and v[0] >= 3 and v[1] == 1 for v in mob_meta.values()), mob_meta)
     check('boss keeps its large canvas', mob_meta['boss'][3] == 40, mob_meta['boss'])
     check('monsters keep their 24px canvases', mob_meta['grunt'][3] == 24 and mob_meta['runner'][3] == 24 and mob_meta['tank'][3] == 24, mob_meta)
     check('dealer portrait set is SD', mob_meta['dealer'][2] == 2, mob_meta['dealer'])
