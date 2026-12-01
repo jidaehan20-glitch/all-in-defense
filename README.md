@@ -36,6 +36,8 @@ v1 메커니즘(룰렛 소환 · 더블 업 · 시드머니 · 전리품 합성 
 
 ## 개발 확인용
 
+- `tests/skills_layout_test.py` — 헤드리스 크로미움 자동 검증(65 항목: 트랙·타일 배치·1스핀/영구 부대·4직업 스킬·콘솔 에러 0)
+  - `pip install playwright && playwright install chromium && python tests/skills_layout_test.py`
 - `index.html?lab=1` — 스프라이트 시트 확인 화면
 - `window.SOB.api` — 테스트/디버깅 훅 (게임 진행에는 영향 없음)
   - `SOB.cfg.PATH`, `SOB.cfg.TILES`, `SOB.cfg.SKILLS`, `SOB.api.tapTile(x,y)`, `SOB.api.autoPlace()`, `SOB.api.skillLog()`
