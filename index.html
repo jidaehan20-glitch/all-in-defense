@@ -1010,8 +1010,8 @@ body::before{
     <div class="hero card">
       <div class="hero-top">
         <div>
-          <div class="eyebrow">DARK NEON CASINO · ROGUELITE DEFENSE</div>
-          <h1 class="title">올인 디펜스 <span class="v2-tag">V5 NEON</span></h1>
+          <div class="eyebrow">CUTE SD CASINO · ROGUELITE DEFENSE</div>
+          <h1 class="title">올인 디펜스 <span class="v2-tag">V6.5 SD</span></h1>
           <div class="subtitle">룰렛으로 소환하고, 더블 업으로 불리고, 전리품은 절대 사라지지 않는다.</div>
         </div>
         <div class="round-badge"><span>ROUND</span><b id="hubRound">1</b></div>
@@ -1260,7 +1260,7 @@ body::before{
 <div id="coinRain"></div>
 <div id="spriteLab"></div>
 
-<div id="upgradePop" role="status" aria-live="polite">
+<div id="upgradePop" role="status" aria-live="polite" aria-hidden="true">
   <div class="up-card" id="upCard" title="탭해서 바로 닫기">
     <div class="up-spr"><img id="upImg" alt=""></div>
     <div class="up-txt">
@@ -4717,6 +4717,7 @@ function hideUpgradePop(){
   if(UPG_T){ clearTimeout(UPG_T); UPG_T = 0; }
   if(!el) return;
   el.classList.remove('on');
+  el.setAttribute('aria-hidden', 'true');
 }
 function showUpgradePop(t, star){
   var el = $('upgradePop');
@@ -4737,8 +4738,9 @@ function showUpgradePop(t, star){
   el.classList.remove('on');
   void el.offsetWidth;
   el.classList.add('on');
+  el.setAttribute('aria-hidden', 'false');
   if(UPG_T) clearTimeout(UPG_T);
-  UPG_T = setTimeout(function(){ UPG_T = 0; el.classList.remove('on'); }, UPG_MS);
+  UPG_T = setTimeout(function(){ UPG_T = 0; el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); }, UPG_MS);
   return true;
 }
 /* 스프라이트 세트의 픽셀 서명 (성급별로 실제로 다른 그림인지 검증용) */
