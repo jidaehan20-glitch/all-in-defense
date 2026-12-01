@@ -1,6 +1,8 @@
-"""올인 디펜스 V5 헤드리스 크로미움 검증.
+"""올인 디펜스 V6 헤드리스 크로미움 검증 (Cute SD Casual 아트 + 성급별 진화).
 
 검증 항목
+  - v6: 6직업 × ★1/★2/★3 외형·스킬 진화(18세트 픽셀 서명 상이) + 업그레이드 팝업
+  - v6.5: Cute SD Casual 아케이드 아트(부드러운 벡터 스프라이트·몬스터·보스·딜러·UI 스킨)
   - v5: 부대 상한 15칸(5×3) — 4칸 제한 버그 수정, 6~15기 배치·전원 공격 확인
   - v5: 성급 합체(★1→★2→★3)·판매·시너지(초전도/암살단/포화지원/풀하우스)
   - v5: 3라운드마다 악마의 계약(3택+거절)·효과 적용
@@ -355,7 +357,7 @@ with sync_playwright() as p:
                tiers: [].filter.call(slots, function(s){ return !!s.querySelector('.rs-tier'); }).length };
     })()""")
     check('selector shows 8 slots', sel['n'] == 8, sel['n'])
-    check('every slot has pixel sprite', sel['imgs'] == 8, sel['imgs'])
+    check('every slot has an SD sprite', sel['imgs'] == 8, sel['imgs'])
     check('every slot has name + probability', all(len(p) > 1 for p in sel['probs']) and len([n for n in sel['names'] if n]) == 8, sel['probs'])
     check('6 unit slots carry tier tags', sel['tiers'] == 6, sel['tiers'])
     check('pointer element with red neon color', pg.evaluate("(function(){var p=document.getElementById('rselPointer');return !!p && /rgb\(255, 43, 77\)/.test(getComputedStyle(p).color);})()"),
@@ -694,8 +696,11 @@ with sync_playwright() as p:
         if (withContract) SOB.api.applyContractById('haste');
         SOB.G.hullMax = 999999; SOB.G.hull = 999999;
         SOB.api.startBattle();
-        SOB.api.spawn('grunt');
-        return SOB.api.enemies()[0].spd;
+        /* 스폰 속도는 ±6% 랜덤 지터가 있어 8기 평균으로 비교한다 */
+        for (var i=0;i<8;i++) SOB.api.spawn('grunt');
+        var en = SOB.api.enemies(), sum = 0;
+        for (var k=0;k<en.length;k++) sum += en[k].spd;
+        return sum / en.length;
       }
       return { withC: spd(true), without: spd(false) };
     })()""")
@@ -755,6 +760,279 @@ with sync_playwright() as p:
     check('BGM respects mute', bgm['mutedOn'] is False, bgm)
     check('BGM starts and stops without throwing',
           bgm['started']['on'] is True or bgm['started']['state'] == 'none', bgm['started'])
+
+    # ================= v6: 성급별 진화 · 업그레이드 팝업 =================
+    hide_overlays()
+
+    # ---------- 19. 6직업 × ★1/★2/★3 스프라이트가 실제로 다른 그림 ----------
+    check('18 tier sprite sets built (6 classes x 3 stars)', pg.evaluate("SOB.api.unitSetCount()") == 18,
+          pg.evaluate("SOB.api.unitSetCount()"))
+    hashes = pg.evaluate("""(function(){
+      var o={};
+      Object.keys(SOB.cfg.UNITS).forEach(function(k){ o[k] = [1,2,3].map(function(s){ return SOB.api.spriteHash(k,s); }); });
+      return o;
+    })()""")
+    check('every class has 3 distinct sprite tiers',
+          all(len(set(v)) == 3 for v in hashes.values()) and all(all(x and x != '0' for x in v) for v in hashes.values()),
+          hashes)
+    all_hashes = [h for v in hashes.values() for h in v]
+    check('all 18 tier sprites are pixel-unique', len(set(all_hashes)) == 18, len(set(all_hashes)))
+    urls = pg.evaluate("""(function(){
+      var o={};
+      Object.keys(SOB.cfg.UNITS).forEach(function(k){ o[k] = [1,2,3].map(function(s){ return (SOB.api.spriteUrl(k,s)||'').length; }); });
+      return o;
+    })()""")
+    check('every tier renders a DOM sprite url', all(all(n > 300 for n in v) for v in urls.values()), urls)
+
+    # ---------- 20. 성급별 진화 이름 · 시그니처 스킬 이름 ----------
+    titles = pg.evaluate("SOB.api.starTitles()")
+    expect_titles = {
+        'sword':  ('검객', '쌍검 검객', '황금 검왕'),
+        'archer': ('사수', '듀얼 건너', '레일건 스나이퍼'),
+        'frost':  ('빙결술사', '쌍수정 술사', '절대영도 대마법사'),
+        'mage':   ('번개술사', '플라즈마 술사', '뇌제 썬더로드'),
+        'shadow': ('암살자', '쌍단검 암살자', '환영 사신'),
+        'cannon': ('포격수', '더블 캐논', '메카 골드 캐논'),
+    }
+    check('evolved titles per star tier',
+          all(tuple(titles[k]) == v for k, v in expect_titles.items()), titles)
+    check('★1 title matches the original class name',
+          all(pg.evaluate("SOB.api.unitTitle('%s',1)" % k) == v[0] for k, v in expect_titles.items()))
+    skills_tiers = pg.evaluate("SOB.api.skillTierNames()")
+    check('all 6 classes have 3 distinct skill names',
+          all(len(v) == 3 and len(set(v)) == 3 for v in skills_tiers.values()), skills_tiers)
+    check('★1 skill names unchanged from v5',
+          all(pg.evaluate("SOB.api.skillFor('%s',1).name" % k) ==
+              pg.evaluate("SOB.cfg.SKILLS['%s'].name" % k) for k in expect_titles), skills_tiers)
+    check('every tier has a one-line skill description',
+          pg.evaluate("""(function(){
+            return Object.keys(SOB.cfg.SKILL_TIERS).every(function(k){
+              return SOB.cfg.SKILL_TIERS[k].every(function(x){
+                return x.desc && x.desc.length > 6 && x.call && x.name;
+              });
+            });
+          })()"""))
+
+    # ---------- 21. ★2/★3 전투 동작: 진화 스킬 이름·피해·전용 VFX ----------
+    tier_expect = {
+        'sword':  {'2': ('쌍검 X자 일섬', 'xslash'),      '3': ('천공 검무', 'swordstorm')},
+        'archer': {'2': ('5연발 탄막 사격', 'muzzle'),   '3': ('레일건 전탄 일제사격', 'railbeam')},
+        'frost':  {'2': ('이중 빙결 파동', 'frostnova'), '3': ('블리자드 폭풍', 'blizzard')},
+        'mage':   {'2': ('이중 낙뢰', 'boltdrop'),       '3': ('메가 스톰 낙뢰', 'boltdrop')},
+        'shadow': {'2': ('분신 그림자 난무', 'phantom'), '3': ('절명 그림자 폭풍', 'phantom')},
+        'cannon': {'2': ('더블 잭팟 융단폭격', 'jackpot'), '3': ('메가 잭팟 대폭발', 'jackpot')},
+    }
+    for cls in tier_expect:
+        for star in (2, 3):
+            want_name, want_fx = tier_expect[cls][str(star)]
+            info = pg.evaluate("""(function(cfg){
+              SOB.api.startRun(1);
+              SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+              SOB.G.slots.push({t:cfg.t, mult:2, star:cfg.star, merges:cfg.star-1, tile:2});
+              SOB.G.hullMax = 999999; SOB.G.hull = 999999;
+              SOB.api.startBattle();
+              SOB.G.wave.length = 0; SOB.G.spawned = 0;
+              for (var q=0;q<6;q++){
+                SOB.api.spawn('tank');
+                var en0 = SOB.G.enemies[SOB.G.enemies.length-1];
+                en0.hp = 1e9; en0.maxHp = 1e9; en0.dist = 140 + q*100;
+              }
+              var seen = {}, rec = null, shots = {};
+              function holdHp(){
+                for (var ei=0; ei<SOB.G.enemies.length; ei++){
+                  var e = SOB.G.enemies[ei];
+                  if (e.hp < 1e8){ e.hp = 1e9; e.maxHp = 1e9; }
+                }
+              }
+              function grab(){
+                (SOB.G.fx||[]).forEach(function(f){ seen[f.type]=1; });
+                (SOB.G.shots||[]).forEach(function(s){ shots[s.type]=1; });
+              }
+              for (var k=0;k<420;k++){
+                if (SOB.G.phase !== 'battle') break;
+                holdHp();
+                SOB.api.step(0.05,1);
+                grab();
+                var lg = SOB.api.skillLog();
+                if (lg.length){ break; }
+              }
+              /* 발사체가 날아가 명중할 시간을 준다 */
+              for (var s2=0; s2<40 && SOB.G.phase === 'battle'; s2++){
+                holdHp();
+                SOB.api.step(0.05,1);
+                grab();
+              }
+              var lgf = SOB.api.skillLog();
+              if (lgf.length) rec = lgf[lgf.length-1];
+              var types = Object.keys(seen).concat(Object.keys(shots));
+              return { rec: rec, types: types, phase: SOB.G ? SOB.G.phase : null,
+                       pop: (SOB.G && SOB.G.pops.length) ? SOB.G.pops.map(function(p){return p.txt;}) : [] };
+            })(%s)""" % ('{"t":"%s","star":%d}' % (cls, star)))
+            rec = info['rec']
+            check(f'{cls} ★{star} fires evolved skill', rec is not None and rec['name'] == want_name and rec['tier'] == star,
+                  rec)
+            check(f'{cls} ★{star} evolved skill deals damage', rec is not None and rec['hits'] > 0 and rec['dmg'] > 0, rec)
+            check(f'{cls} ★{star} evolved VFX ({want_fx})', want_fx in info['types'], info['types'])
+
+    # ---------- 22. 합체 → 업그레이드 팝업 (자동/수동) ----------
+    pg.evaluate("""(function(){
+      localStorage.clear(); SOB.api.setArch('steady');
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = []; SOB.G.phase='idle'; SOB.G.spinsLeft = 5;
+      SOB.api.dismissUpgrade();
+      SOB.G.pending={t:'sword', mult:2}; SOB.G.phase='bet'; SOB.api.stop();
+    })()""")
+    check('★1 has no upgrade popup', pg.evaluate("SOB.api.upgradePop().open") is False)
+    pg.evaluate("SOB.G.pending={t:'sword', mult:2}; SOB.G.phase='bet'; SOB.api.stop();")
+    pop2 = pg.evaluate("SOB.api.upgradePop()")
+    check('roulette auto-merge opens ★★ popup', pop2['open'] and pop2['star'] == 2, pop2)
+    check('★★ popup title: ★★ 업그레이드! 쌍검 검객',
+          '★★ 업그레이드!' in pop2['title'] and '쌍검 검객' in pop2['title'], pop2['title'])
+    check('★★ popup shows one-line description', '쌍검' in pop2['desc'] and len(pop2['desc']) > 8, pop2['desc'])
+    check('★★ popup shows evolved sprite', pop2['img'].startswith('data:image'), pop2['img'][:40])
+    check('★★ popup shows evolved skill name', '쌍검 X자 일섬' in pop2['skill'], pop2['skill'])
+    card2 = pg.evaluate("""(function(){
+      var s = document.querySelector('#slotsRow .slot.filled .slot-spr');
+      return { src: s ? s.src : '', name: (document.querySelector('#slotsRow .slot-name')||{}).textContent,
+               want: SOB.api.spriteUrl('sword',2), stars: (document.querySelector('#slotsRow .slot-stars')||{}).textContent };
+    })()""")
+    check('squad card switches to the ★★ sprite', card2['src'] == card2['want'] and len(card2['src']) > 300, card2['name'])
+    check('squad card shows evolved name + ★★ badge', card2['name'] == '쌍검 검객' and card2['stars'] == '★★', card2)
+    pg.wait_for_timeout(2700)
+    check('upgrade popup auto-closes after ~2.4s', pg.evaluate("SOB.api.upgradePop().open") is False)
+    check('closed popup never captures taps', pg.evaluate("getComputedStyle(document.getElementById('upCard')).pointerEvents") == 'none')
+
+    pg.evaluate("""(function(){
+      SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+      SOB.G.slots.push({t:'archer', mult:1, star:2, merges:1, tile:1});
+      SOB.G.slots.push({t:'archer', mult:2, star:2, merges:1, tile:2});
+      SOB.api.renderDeploy();
+      SOB.api.selectUnit(0);
+      SOB.api.tapTile(SOB.cfg.TILES[2].x, SOB.cfg.TILES[2].y);
+    })()""")
+    pop3 = pg.evaluate("SOB.api.upgradePop()")
+    check('tile-tap merge opens ★★★ popup', pop3['open'] and pop3['star'] == 3, pop3)
+    check('★★★ popup title: 레일건 스나이퍼', '★★★' in pop3['title'] and '레일건 스나이퍼' in pop3['title'], pop3['title'])
+    check('★★★ popup description mentions railgun', '레일건' in pop3['desc'], pop3['desc'])
+    pg.click('#upCard')
+    pg.wait_for_timeout(120)
+    check('tap closes the upgrade popup immediately', pg.evaluate("SOB.api.upgradePop().open") is False)
+
+    # ---------- 23. 배치 타일 · 전장도 성급 스프라이트를 쓴다 ----------
+    layout_diff = pg.evaluate("""(function(){
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+      SOB.G.slots.push({t:'frost', mult:1, star:1, merges:0, tile:4});
+      SOB.api.drawLayout();
+      var a = document.getElementById('layout').toDataURL();
+      SOB.api.setStar(0, 3);
+      SOB.api.renderDeploy();
+      SOB.api.drawLayout();
+      var b = document.getElementById('layout').toDataURL();
+      return { same: a === b, a: a.length, b: b.length };
+    })()""")
+    check('tile grid redraws with the evolved sprite', layout_diff['same'] is False, layout_diff)
+    field_diff = pg.evaluate("""(function(){
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+      SOB.G.slots.push({t:'cannon', mult:1, star:1, merges:0, tile:4});
+      SOB.G.hullMax = 999999; SOB.G.hull = 999999;
+      SOB.api.startBattle();
+      SOB.G.wave.length = 0; SOB.G.spawned = 0; SOB.G.time = 0;
+      SOB.api.redraw();
+      var a = document.getElementById('arena').toDataURL();
+      SOB.G.slots[0].star = 3; SOB.G.slots[0].merges = 2; SOB.G.time = 0;
+      SOB.api.redraw();
+      var b = document.getElementById('arena').toDataURL();
+      return { same: a === b, img: SOB.api.slotImg(0) === SOB.api.spriteUrl('cannon',3) };
+    })()""")
+    check('battlefield renders the evolved ★★★ unit', field_diff['same'] is False and field_diff['img'], field_diff)
+
+    # ---------- 24. 진화 스킬이 실제 전투를 깨지 않는지 (전 클래스 ★★★ 클리어) ----------
+    clear = pg.evaluate("""(function(){
+      var types = ['sword','archer','frost','mage','shadow','cannon'];
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+      types.forEach(function(t,i){ SOB.G.slots.push({t:t, mult:2, star:3, merges:2, tile:i}); });
+      SOB.G.hullMax = 999999; SOB.G.hull = 999999;
+      SOB.api.startBattle();
+      SOB.G.wave.length = 0; SOB.G.spawned = 0;
+      for (var q=0;q<8;q++){
+        SOB.api.spawn('tank');
+        var en0 = SOB.G.enemies[SOB.G.enemies.length-1];
+        en0.hp = 1e9; en0.maxHp = 1e9; en0.dist = 110 + q*115;
+      }
+      var g=0;
+      while (SOB.G && SOB.G.phase === 'battle' && g < 900){
+        for (var ei=0; ei<SOB.G.enemies.length; ei++){
+          var en = SOB.G.enemies[ei];
+          if (en.hp < 1e8){ en.hp = 1e9; en.maxHp = 1e9; }
+        }
+        SOB.api.step(0.05,1); g++;
+      }
+      var st = SOB.api.skillStats();
+      return { casts: Object.keys(st).length, phase: SOB.G ? SOB.G.phase : null,
+               nan: SOB.G ? (isNaN(SOB.G.hull) || SOB.G.slots.some(function(u){return isNaN(u.atkCount);})) : true,
+               hits: SOB.G ? SOB.G.slots.map(function(u){return u.atkTotal||0;}) : [] };
+    })()""")
+    check('all 6 evolved classes fight together without breaking', clear['nan'] is False and clear['casts'] >= 5, clear)
+    check('every evolved unit still attacks', all(h > 0 for h in clear['hits']), clear['hits'])
+
+    # ---------- 25. Cute SD Casual 아케이드 아트 ----------
+    meta = pg.evaluate("SOB.api.spriteMeta('sword_s1')")
+    check('SD units render at 3x design resolution', meta['res'] == 3 and meta['w'] == 32 and meta['smooth'], meta)
+    all_meta = pg.evaluate("""(function(){
+      var out = {};
+      Object.keys(SOB.cfg.UNITS).forEach(function(k){
+        out[k] = [1,2,3].map(function(st){
+          var m = SOB.api.spriteMeta(SOB.api.unitSetKey(k, st));
+          return m ? [m.res, m.smooth ? 1 : 0, m.frames] : null;
+        });
+      });
+      return out;
+    })()""")
+    check('all 18 tier sets are smooth SD art with 6 frames',
+          all(all(v == [3, 1, 6] for v in arr) for arr in all_meta.values()), all_meta)
+    mob_meta = pg.evaluate("""(function(){
+      var o = {};
+      ['grunt','runner','tank','boss','dealer','die','cardP','chip'].forEach(function(k){
+        var m = SOB.api.spriteMeta(k);
+        o[k] = m ? [m.res, m.smooth ? 1 : 0, m.frames, m.w] : null;
+      });
+      return o;
+    })()""")
+    check('monsters, boss, dealer, props are SD art',
+          all(v and v[0] == 3 and v[1] == 1 for v in mob_meta.values()), mob_meta)
+    check('boss keeps its large canvas', mob_meta['boss'][3] == 40, mob_meta['boss'])
+    check('monsters keep their 24px canvases', mob_meta['grunt'][3] == 24 and mob_meta['runner'][3] == 24 and mob_meta['tank'][3] == 24, mob_meta)
+    check('dealer portrait set is SD', mob_meta['dealer'][2] == 2, mob_meta['dealer'])
+    check('no pixelated image rendering left in the UI',
+          pg.evaluate("""(function(){
+            var n = 0;
+            [].forEach.call(document.querySelectorAll('*'), function(e){
+              var r = getComputedStyle(e).imageRendering;
+              if (r === 'pixelated' || r === 'crisp-edges') n++;
+            });
+            return n;
+          })()""") == 0)
+    check('cards use the rounded arcade skin',
+          float(pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.card')).borderRadius)")) >= 18,
+          pg.evaluate("getComputedStyle(document.querySelector('.card')).borderRadius"))
+    check('battle cards are glossy rounded tiles',
+          float(pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#slotsRow .slot')).borderRadius)")) >= 12)
+    art_canvas = pg.evaluate("""(function(){
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+      SOB.G.slots.push({t:'sword', mult:1, star:1, merges:0, tile:4});
+      SOB.G.hullMax = 9999; SOB.G.hull = 9999;
+      SOB.api.startBattle();
+      SOB.G.wave.length = 0; SOB.G.spawned = 0; SOB.G.time = 0;
+      SOB.api.redraw();
+      var c = document.getElementById('arena');
+      var cx = Math.round(c.width * (300/900)), cy = Math.round(c.width * (930/900) * (405/640));
+      return { w: c.width, h: c.height };
+    })()""")
+    check('arena canvas present for SD units', art_canvas['w'] > 300, art_canvas)
 
     # ---------- 9. 최종 오류 ----------
     check('0 console errors at end', len(errs) == 0, errs)
