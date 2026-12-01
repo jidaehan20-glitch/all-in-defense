@@ -2855,6 +2855,7 @@ function persistSquad(){
 
 function startRun(round){
   var deal = S.deal || null;
+  SEL.win = -1;                     /* 새 라운드는 포인터를 초기화 */
   var hullBase = hullMaxFor(round);
   var hull = Math.max(40, Math.round(hullBase * (deal && deal.hullMul ? deal.hullMul : 1) + (deal && deal.hullPlus ? deal.hullPlus : 0)));
   var fever = (S.fever || 0) >= FEVER_MAX;
