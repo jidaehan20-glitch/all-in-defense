@@ -2,7 +2,7 @@
 
 올인 디펜스 v3 — 다크 네온 카지노 로그라이트 디펜스. 단일 HTML 파일로 동작하는 게임입니다.
 
-- Play: https://jidaehan20-glitch.github.io/all-in-defense/
+- Play (GitHub Pages, Pages 활성화 후): https://jidaehan20-glitch.github.io/all-in-defense/
 - Preview (htmlpreview): https://htmlpreview.github.io/?https://github.com/jidaehan20-glitch/all-in-defense/blob/main/index.html
 
 ## v3 업데이트 (Track & Skills Update)
