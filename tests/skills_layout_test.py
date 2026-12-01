@@ -1,6 +1,10 @@
-"""올인 디펜스 v3 헤드리스 크로미움 검증.
+"""올인 디펜스 V5 헤드리스 크로미움 검증.
 
 검증 항목
+  - v5: 부대 상한 15칸(5×3) — 4칸 제한 버그 수정, 6~15기 배치·전원 공격 확인
+  - v5: 성급 합체(★1→★2→★3)·판매·시너지(초전도/암살단/포화지원/풀하우스)
+  - v5: 3라운드마다 악마의 계약(3택+거절)·효과 적용
+  - v5: 1×/2× 배속, 데미지 숫자, 보스 경고 배너, 칩튠 BGM 상태
   - 1 라운드 1 스핀 / 라운드 간 부대·타일 영구 유지 / 빈 부대 무료 모집(진행 불가 방지)
   - 럭키디펜스식 트랙: 경로(pathPos) 일치, 단일 파일 간격, 몬스터별 속도 차이
   - 내부 5x3 타일 그리드 수동 배치: 칩 탭 선택, 타일 탭 이동/교환, 실제 포인터 좌표, 자동 배치
@@ -48,7 +52,7 @@ with sync_playwright() as p:
     # ---------- 2. 1 spin per round ----------
     pg.evaluate("SOB.api.setFever(0); SOB.api.startRun(1)")
     check('round spins == 1', pg.evaluate("SOB.G.spinsLeft") == 1, pg.evaluate("SOB.G.spinsLeft"))
-    check('spinsForRound all == 1', pg.evaluate("[1,3,5,8,12].map(SOB.api.spinsForRound).join(',')") == '1,1,1,1,1',
+    check('spins grow with round (1,1,2,3,4)', pg.evaluate("[1,3,5,8,12].map(SOB.api.spinsForRound).join(',')") == '1,1,2,3,4',
           pg.evaluate("[1,3,5,8,12].map(SOB.api.spinsForRound)"))
 
     # ---------- 3. 룰렛 1회 + 타일 배치 ----------
@@ -85,9 +89,13 @@ with sync_playwright() as p:
     pg.wait_for_timeout(200)
     box = pg.evaluate("(function(){var r=document.getElementById('layout').getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height};})()")
     def tile_click(ti):
+        # 매 클릭마다 캔버스를 화면 중앙으로 옮기고 좌표를 새로 읽는다(칩 클릭으로 스크롤이 움직일 수 있음)
+        pg.evaluate("document.getElementById('layout').scrollIntoView({block:'center'})")
+        pg.wait_for_timeout(140)
+        box = pg.evaluate("(function(){var r=document.getElementById('layout').getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height};})()")
         t = pg.evaluate("SOB.cfg.TILES[%d]" % ti)
         pg.mouse.click(box['x'] + t['x']/900*box['w'], box['y'] + t['y']/640*box['h'])
-        pg.wait_for_timeout(120)
+        pg.wait_for_timeout(140)
     # 1번 유닛 칩 클릭 -> 선택
     pg.evaluate("SOB.api.tapTile(-50,-50)")  # 선택 해제
     pg.locator('#slotsRow .slot.filled').first.click()
@@ -353,7 +361,7 @@ with sync_playwright() as p:
     check('pointer element with red neon color', pg.evaluate("(function(){var p=document.getElementById('rselPointer');return !!p && /rgb\(255, 43, 77\)/.test(getComputedStyle(p).color);})()"),
           pg.evaluate("(function(){var p=document.getElementById('rselPointer');return p?getComputedStyle(p).color:null})()"))
     # 실제 스핀 애니메이션: 포인터가 좌우로 훑고 당첨 칸에 정확히 멈춘다
-    pg.evaluate("['overlayResult','overlayDealer','overlayArch','jackpot'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.add('hidden'); })")
+    pg.evaluate("['overlayResult','overlayDealer','overlayArch','overlayContract','jackpot'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.add('hidden'); })")
     pg.evaluate("document.getElementById('rselWrap').scrollIntoView({block:'center'})")
     pg.evaluate("SOB.api.startRun(5)")
     pg.wait_for_timeout(120)
@@ -396,7 +404,7 @@ with sync_playwright() as p:
         pg.evaluate("""(function(up,sq){localStorage.clear();SOB.api.setArch('steady');SOB.S.up=up;
               SOB.S.passive={loot:0,atk:0,hull:0,luck:0};SOB.S.traits={berserk:0,martyr:0,gambler:0,phantom:0};
               SOB.S.mythic=0;SOB.S.deal=null;SOB.S.squad=[];SOB.S.fever=0;})(%s,%s)"""
-                    % ('{"atk":0,"hull":0,"luck":0,"loot":0,"slot":0}', str(casual).replace("'", '"').replace('(', '[').replace(')', ']').replace(', ', ',')))
+                    % ('{"atk":0,"hull":0,"luck":0,"loot":0,"spin":0}', str(casual).replace("'", '"').replace('(', '[').replace(')', ']').replace(', ', ',')))
         return pg.evaluate("""(function(cfg){
               SOB.api.startRun(cfg.round);
               SOB.G.slots.length = 0;
@@ -419,7 +427,7 @@ with sync_playwright() as p:
     for r in range(2, 10):
         res = pg.evaluate("""(function(cfg){
               localStorage.clear(); SOB.api.setArch('steady');
-              SOB.S.up={atk:2,hull:1,luck:0,loot:0,slot:1};
+              SOB.S.up={atk:2,hull:1,luck:0,loot:0,spin:1};
               SOB.S.passive={loot:0,atk:0,hull:0,luck:0}; SOB.S.traits={berserk:0,martyr:0,gambler:0,phantom:0};
               SOB.S.mythic=0; SOB.S.deal=null; SOB.S.squad=[]; SOB.S.fever=0; SOB.S.chips=0;
               SOB.api.startRun(cfg.round);
@@ -439,6 +447,314 @@ with sync_playwright() as p:
     check('maxing all upgrades takes many rounds (>=6000)', total >= 6000, total)
     check('upgrade costs escalate', pg.evaluate("SOB.api.upgradeCost('atk', 11)") >= pg.evaluate("SOB.api.upgradeCost('atk', 0)") * 8)
     check('seed payout capped (no compounding runaway)', pg.evaluate("SOB.cfg.SEED_PAYOUT") <= 1.4, pg.evaluate("SOB.cfg.SEED_PAYOUT"))
+
+    # ================= v5 =================
+    def hide_overlays():
+        pg.evaluate("['overlayResult','overlayDealer','overlayArch','overlayContract','jackpot']"
+                   ".forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.add('hidden'); })")
+
+    # ---------- 15. 15칸(5×3) 부대 — '4기만 사용 가능' 버그 수정 ----------
+    hide_overlays()
+    check('squad cap = all 15 tiles', pg.evaluate("SOB.api.slotMax()") == 15, pg.evaluate("SOB.api.slotMax()"))
+    check('no 4-unit upgrade left in shop', pg.evaluate("SOB.cfg.UPGRADES.some(function(u){return u.id==='slot'})") is False)
+    pg.evaluate("localStorage.clear(); SOB.api.setArch('steady'); SOB.api.addChips(6000); SOB.api.startRun(1); SOB.api.renderDeploy();")
+    check('deploy grid renders 15 cells', pg.evaluate("document.querySelectorAll('#slotsRow .slot').length") == 15,
+          pg.evaluate("document.querySelectorAll('#slotsRow .slot').length"))
+    check('slots row uses 5-column grid', 'n15' in (pg.evaluate("document.getElementById('slotsRow').className") or ''))
+    check('slot grid fits without horizontal overflow', pg.evaluate(
+        "(function(){var r=document.getElementById('slotsRow');return r.scrollWidth <= r.clientWidth + 1;})()"))
+
+    six = pg.evaluate("""(function(){
+      SOB.G.slots.length = 0; SOB.G.slotTrim = []; SOB.G.phase='idle'; SOB.G.spinsLeft = 8;
+      var types = ['sword','archer','frost','mage','shadow','cannon'];
+      for (var i=0;i<6;i++){ SOB.G.pending={t:types[i], mult:1}; SOB.G.phase='bet'; SOB.api.stop(); }
+      var sq = SOB.api.squad();
+      return { n:sq.length, tiles:sq.map(function(u){return u.tile;}), types:sq.map(function(u){return u.t;}) };
+    })()""")
+    check('six units placed past the old 4-unit cap', six['n'] == 6, six)
+    check('six units on six distinct tiles', len(set(six['tiles'])) == 6 and min(six['tiles']) >= 0, six)
+
+    fifteen = pg.evaluate("""(function(){
+      SOB.api.startRun(2);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = [];
+      var types = ['sword','archer','frost','mage','shadow','cannon'];
+      for (var i=0;i<15;i++) SOB.G.slots.push({t:types[i%6], mult:1, star:1, tile:i});
+      SOB.api.renderDeploy();
+      SOB.G.hullMax = 999999; SOB.G.hull = 999999;
+      SOB.api.startBattle();
+      SOB.G.wave.length = 0; SOB.G.spawned = 0;
+      /* 트랙 전체에 무적 적을 배치해 모든 타일이 사거리 안에 적을 갖도록 */
+      for (var q=0;q<15;q++){
+        SOB.api.spawn('tank');
+        var en0 = SOB.G.enemies[SOB.G.enemies.length-1];
+        en0.hp = 1e9; en0.maxHp = 1e9;
+        en0.dist = 110 + q*115;
+      }
+      for (var k=0;k<240 && SOB.G.phase==='battle';k++){
+        for (var ei=0; ei<SOB.G.enemies.length; ei++){
+          var en = SOB.G.enemies[ei];
+          if(en.hp < 1e8){ en.hp = 1e9; en.maxHp = 1e9; }
+        }
+        SOB.api.step(0.05,1);
+      }
+      var sq = SOB.api.squad();
+      return { n:sq.length, hits:sq.map(function(u){return u.hits;}),
+               idle:sq.filter(function(u){return !u.hits;}).map(function(u){return u.tile;}), phase:SOB.G.phase };
+    })()""")
+    check('fifteen units all attack in combat', fifteen['n'] == 15 and all(h > 0 for h in fifteen['hits']),
+          {'idle_tiles': fifteen['idle'], 'hits': fifteen['hits']})
+
+    # ---------- 16. 성급 합체 · 판매 ----------
+    mg = pg.evaluate("""(function(){
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slotTrim = []; SOB.G.phase='idle'; SOB.G.spinsLeft = 4;
+      SOB.G.pending={t:'sword', mult:1}; SOB.G.phase='bet'; SOB.api.stop();
+      var d1 = SOB.api.dmg(0), n1 = SOB.G.slots.length;
+      SOB.G.pending={t:'sword', mult:1}; SOB.G.phase='bet'; SOB.api.stop();
+      var sq = SOB.api.squad(), d2 = SOB.api.dmg(0);
+      SOB.api.setStar(0, 3);
+      var d3 = SOB.api.dmg(0);
+      return { n1:n1, n:sq.length, star:sq[0].star, d1:d1, d2:d2, d3:d3 };
+    })()""")
+    check('same unit auto-merges into ★★', mg['n1'] == 1 and mg['n'] == 1 and mg['star'] == 2, mg)
+    check('★★ doubles attack power', abs(mg['d2']/mg['d1'] - 2.0) < 0.06, mg)
+    check('★★★ boosts attack power again', abs(mg['d3']/mg['d2'] - 1.8) < 0.06, mg)
+
+    mm = pg.evaluate("""(function(){
+      SOB.G.slots.length = 0;
+      SOB.G.slots.push({t:'archer', mult:1, star:2, tile:1});
+      SOB.G.slots.push({t:'archer', mult:2, star:2, tile:2});
+      SOB.api.renderDeploy();
+      var can = SOB.api.canMerge(0,1);
+      SOB.api.selectUnit(0);
+      SOB.api.tapTile(SOB.cfg.TILES[2].x, SOB.cfg.TILES[2].y);
+      var sq = SOB.api.squad();
+      return { can:can, n:sq.length, star:sq[0].star, mult:sq[0].mult };
+    })()""")
+    check('tile tap merges ★★+★★ into ★★★', mm['can'] and mm['n'] == 1 and mm['star'] == 3, mm)
+    check('merge keeps the better multiplier', mm['mult'] == 2, mm)
+    check('different star tiers do not merge', pg.evaluate("""(function(){
+      SOB.G.slots.length = 0;
+      SOB.G.slots.push({t:'sword', mult:1, star:1, tile:1});
+      SOB.G.slots.push({t:'sword', mult:1, star:2, tile:2});
+      SOB.api.renderDeploy();
+      return SOB.api.canMerge(0,1);
+    })()""") is False)
+
+    badge = pg.evaluate("""(function(){
+      SOB.G.slots.length = 0; SOB.G.slots.push({t:'cannon', mult:1, star:3, tile:3});
+      SOB.api.renderDeploy();
+      var s = document.querySelector('#slotsRow .slot.filled');
+      return { stars:(s.querySelector('.slot-stars')||{textContent:''}).textContent, cls:s.className };
+    })()""")
+    check('tile card shows ★★★ badge', badge['stars'] == '★★★' and 'slot-star3' in badge['cls'], badge)
+
+    sv = pg.evaluate("""(function(){
+      SOB.G.slots.length = 0; SOB.G.slots.push({t:'cannon', mult:4, star:2, tile:5});
+      SOB.api.renderDeploy();
+      var price = SOB.api.sellPrice(0), c0 = SOB.S.chips, ok = SOB.api.sell(0);
+      return { price:price, gained:SOB.S.chips-c0, n:SOB.G.slots.length, ok:ok };
+    })()""")
+    check('sell pays chips and frees the tile', sv['ok'] and sv['gained'] == sv['price'] and sv['n'] == 0, sv)
+    check('sell price reflects rarity + star + multiplier', sv['price'] >= 200, sv['price'])
+
+    pg.evaluate("""(function(){
+      SOB.G.slots.length = 0; SOB.G.slots.push({t:'sword', mult:1, star:1, tile:6});
+      SOB.G.spinsLeft = 1; SOB.S.chips = 0; SOB.api.renderDeploy();
+    })()""")
+    pg.locator('#slotsRow .slot-sell').first.click()
+    pg.wait_for_timeout(160)
+    sold = pg.evaluate("({n:SOB.G.slots.length, chips:SOB.S.chips})")
+    check('💰 button on the card sells the unit', sold['n'] == 0 and sold['chips'] > 0, sold)
+
+    # ---------- 17. 시너지 ----------
+    sy = pg.evaluate("""(function(){
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0;
+      SOB.G.slots.push({t:'frost', mult:1, star:1, tile:0});
+      SOB.G.slots.push({t:'mage', mult:1, star:1, tile:1});
+      SOB.api.renderDeploy();
+      var a1 = SOB.api.syn();
+      SOB.G.slots.push({t:'sword', mult:1, star:1, tile:2});
+      SOB.G.slots.push({t:'shadow', mult:1, star:1, tile:3});
+      SOB.api.renderDeploy();
+      var a2 = SOB.api.syn();
+      var bar = document.querySelectorAll('#synBar .syn').length;
+      var on = document.querySelectorAll('#synBar .syn.on').length;
+      SOB.G.slots.length = 0;
+      SOB.G.slots.push({t:'archer', mult:1, star:1, tile:4});
+      SOB.G.slots.push({t:'cannon', mult:1, star:1, tile:5});
+      SOB.api.renderDeploy();
+      var a3 = SOB.api.syn(), cdWith = SOB.api.unitCd(0);
+      SOB.G.slots.splice(1,1);   // 포격수 제거 → 시너지 해제
+      SOB.api.renderDeploy();
+      var cdWithout = SOB.api.unitCd(0);
+      SOB.G.slots.length = 0;
+      ['sword','archer','frost','mage','shadow','cannon'].forEach(function(t,i){ SOB.G.slots.push({t:t, mult:1, star:1, tile:i}); });
+      SOB.api.renderDeploy();
+      var a4 = SOB.api.syn();
+      return { a1:a1, a2:a2, a3:a3, a4:a4, bar:bar, on:on, cdWith:cdWith, cdWithout:cdWithout };
+    })()""")
+    check('초전도 activates for 빙결+번개', sy['a1'].get('superconduct') is True, sy['a1'])
+    check('암살단 activates for 검객+암살자', sy['a2'].get('assassins') is True, sy['a2'])
+    check('포화 지원 activates for 사수+포격수', sy['a3'].get('barrage') is True, sy['a3'])
+    check('풀 하우스 activates with all 6 classes', sy['a4'].get('fullhouse') is True, sy['a4'])
+    check('synergy bar renders 4 entries', sy['bar'] == 4, sy['bar'])
+    check('sync bar marks active synergies', sy['on'] == 2, sy['on'])
+    check('포화 지원 speeds up archer (+20%)', abs(sy['cdWithout']/sy['cdWith'] - 1.2) < 0.02, sy)
+
+    sc = pg.evaluate("""(function(){
+      function probe(withSyn){
+        SOB.api.startRun(1);
+        SOB.G.slots.length = 0;
+        if (withSyn) SOB.G.slots.push({t:'frost', mult:1, star:1, tile:0});
+        SOB.G.slots.push({t:'mage', mult:1, star:1, tile:4});
+        SOB.api.renderDeploy();
+        var idx = SOB.G.slots.length - 1;
+        var cold = SOB.api.fireProbe(idx, 2).dealt;
+        var warm = SOB.api.fireProbe(idx, 0).dealt;
+        return { cold:cold, warm:warm, syn:!!SOB.api.syn().superconduct };
+      }
+      return { on: probe(true), off: probe(false) };
+    })()""")
+    check('초전도: 번개 피해 +75% on chilled enemies',
+          sc['on']['syn'] and abs(sc['on']['cold']/sc['on']['warm'] - 1.75) < 0.02, sc['on'])
+    check('no 초전도 bonus without frost mage', abs(sc['off']['cold'] - sc['off']['warm']) < 0.01, sc['off'])
+
+    acSyn = pg.evaluate("""(function(){
+      function run(withSyn){
+        SOB.api.startRun(1);
+        SOB.G.slots.length = 0;
+        SOB.G.slots.push({t:'sword', mult:1, star:1, tile:0});
+        if (withSyn) SOB.G.slots.push({t:'shadow', mult:1, star:1, tile:1});
+        SOB.api.renderDeploy();
+        return { res: SOB.api.probeHits('sword', 300), syn: !!SOB.api.syn().assassins };
+      }
+      return { on: run(true), off: run(false) };
+    })()""")
+    check('암살단: 검객 치명타 ~30% 발생', acSyn['on']['syn'] and 45 <= acSyn['on']['res']['crit'] <= 140, acSyn['on'])
+    check('no crits without 암살단', acSyn['off']['res']['crit'] == 0, acSyn['off'])
+
+    # ---------- 18. 악마의 계약 (3라운드마다) ----------
+    ct = pg.evaluate("""(function(){
+      SOB.api.startRun(3);
+      var open = SOB.api.contractOpen();
+      var picks = SOB.api.contracts();
+      var dom = document.querySelectorAll('#contractList .contract').length;
+      var decline = !!document.getElementById('btnContractDecline');
+      var title = (document.querySelector('.contract-h')||{textContent:''}).textContent;
+      SOB.api.startRun(4);
+      var openR4 = SOB.api.contractOpen();
+      SOB.api.startRun(3);
+      var openR3b = SOB.api.contractOpen();
+      return { open:open, picks:picks, dom:dom, decline:decline, title:title, openR4:openR4, openR3b:openR3b,
+               rounds:[3,6,9,12].map(function(r){ return r % 3 === 0; }) };
+    })()""")
+    check('contract modal opens on round 3', ct['open'] and ct['openR3b'], ct)
+    check('contract offers 3 choices', ct['dom'] == 3 and len(ct['picks']) == 3, ct)
+    check('contract always offers 거절', ct['decline'], ct['decline'])
+    check('no contract on non-boss round', ct['openR4'] is False, ct['openR4'])
+
+    eff = pg.evaluate("""(function(){
+      var out = {};
+      SOB.api.startRun(3); var s0 = SOB.api.contractState();
+      SOB.api.applyContractById('greed'); var s1 = SOB.api.contractState();
+      out.greed = { spins0:s0.spins, spins1:s1.spins, hull0:s0.hullMax, hull1:s1.hullMax, name:s1.name, closed:!SOB.api.contractOpen() };
+      SOB.api.startRun(3); var b0 = SOB.api.contractState();
+      SOB.api.applyContractById('blood'); var b1 = SOB.api.contractState();
+      out.blood = { atk0:b0.atk, atk1:b1.atk, reward0:b0.reward, reward1:b1.reward };
+      SOB.api.startRun(3); var h0 = SOB.api.contractState();
+      SOB.api.applyContractById('haste'); var h1 = SOB.api.contractState();
+      out.haste = { drop0:h0.drop, drop1:h1.drop, spd0:h0.spd, spd1:h1.spd };
+      SOB.api.startRun(3); var d0 = SOB.api.contractState();
+      SOB.api.declineContract(); var d1 = SOB.api.contractState();
+      out.decline = { before:d0, after:d1, closed:!SOB.api.contractOpen() };
+      return out;
+    })()""")
+    check('탐욕: +1 spin, −20% wall', eff['greed']['spins1'] == eff['greed']['spins0'] + 1
+          and abs(eff['greed']['hull1']/eff['greed']['hull0'] - 0.8) < 0.02 and eff['greed']['closed'], eff['greed'])
+    check('피의 계약: +35% atk, −30% chips', abs(eff['blood']['atk1']/eff['blood']['atk0'] - 1.35) < 0.01
+          and abs(eff['blood']['reward1'] - 0.7) < 0.01, eff['blood'])
+    check('질주: x2 drop, +25% enemy speed', eff['haste']['drop1'] == 2 and abs(eff['haste']['spd1'] - 1.25) < 0.01, eff['haste'])
+    check('거절 keeps the round unchanged', eff['decline']['closed'] and eff['decline']['before'] == eff['decline']['after'], eff['decline'])
+
+    effAtk = pg.evaluate("""(function(){
+      SOB.api.startRun(3);
+      SOB.G.slots.length = 0; SOB.G.slots.push({t:'sword', mult:1, star:1, tile:0});
+      var d0 = SOB.api.dmg(0);
+      SOB.api.applyContractById('blood');
+      var d1 = SOB.api.dmg(0);
+      return { d0:d0, d1:d1 };
+    })()""")
+    check('피의 계약 raises real unit damage', abs(effAtk['d1']/effAtk['d0'] - 1.35) < 0.01, effAtk)
+
+    effSpd = pg.evaluate("""(function(){
+      function spd(withContract){
+        SOB.api.startRun(3);
+        if (withContract) SOB.api.applyContractById('haste');
+        SOB.G.hullMax = 999999; SOB.G.hull = 999999;
+        SOB.api.startBattle();
+        SOB.api.spawn('grunt');
+        return SOB.api.enemies()[0].spd;
+      }
+      return { withC: spd(true), without: spd(false) };
+    })()""")
+    check('질주 contract speeds enemies in battle', effSpd['withC'] > effSpd['without'] * 1.15, effSpd)
+
+    hide_overlays()
+    pg.evaluate("SOB.api.startRun(3)")
+    pg.locator('#contractList .contract').first.click()
+    pg.wait_for_timeout(160)
+    clicked = pg.evaluate("({closed:!SOB.api.contractOpen(), name:SOB.api.contractState().name})")
+    check('clicking a contract applies it and closes', clicked['closed'] and clicked['name'], clicked)
+    pg.evaluate("SOB.api.startRun(3)")
+    pg.click('#btnContractDecline')
+    pg.wait_for_timeout(140)
+    check('거절 버튼 closes without effect', pg.evaluate("({closed:!SOB.api.contractOpen(), name:SOB.api.contractState().name})")['closed'])
+
+    # ---------- 19. 손맛: 배속 · 데미지 숫자 · 보스 경고 · BGM ----------
+    pg.evaluate("""(function(){
+      SOB.api.startRun(1);
+      SOB.G.slots.length = 0; SOB.G.slots.push({t:'archer', mult:1, star:1, tile:2});
+      SOB.G.hullMax = 999999; SOB.G.hull = 999999;
+      SOB.api.startBattle();
+    })()""")
+    s1 = pg.evaluate("SOB.G.speed")
+    pg.click('#btnSpeed')
+    s2 = pg.evaluate("SOB.G.speed")
+    lbl2 = pg.evaluate("document.getElementById('btnSpeed').textContent")
+    pg.click('#btnSpeed')
+    s3 = pg.evaluate("SOB.G.speed")
+    check('speed toggles 1x / 2x', (s1, s2, s3) == (1, 2, 1) and lbl2 == '×2', (s1, s2, s3, lbl2))
+
+    dmgPops = pg.evaluate("""(function(){
+      SOB.G.wave.length = 0; SOB.G.spawned = 0;
+      SOB.api.spawn('tank');
+      for (var k=0;k<40;k++) SOB.api.step(0.05,1);
+      var p = SOB.api.pops() || [];
+      return { n:p.length, nums:p.filter(function(q){return /^[0-9]+$/.test(String(q.txt));}).length,
+               tint:p.map(function(q){return q.color;}) };
+    })()""")
+    check('floating damage numbers on hit', dmgPops['n'] > 0 and dmgPops['nums'] > 0, dmgPops)
+    check('damage numbers tinted by class', '#ff6b8b' in dmgPops['tint'], dmgPops['tint'])
+
+    bossW = pg.evaluate("(function(inBattle){ SOB.api.spawn('boss'); return SOB.api.bossWarnVisible(); })(true)")
+    check('boss spawn shows warning banner', bossW is True)
+    pg.wait_for_timeout(2400)
+    check('boss banner auto-hides', pg.evaluate("SOB.api.bossWarnVisible()") is False)
+
+    bgm = pg.evaluate("""(function(){
+      var keep = SOB.S.muted;
+      SOB.api.bgmStop();
+      SOB.S.muted = true; SOB.api.bgmStart(); var m = SOB.api.bgm(); SOB.api.bgmStop();
+      SOB.S.muted = keep;
+      SOB.api.bgmStart(); var o = SOB.api.bgm();
+      SOB.api.bgmStop();
+      return { mutedOn:m.on, started:o };
+    })()""")
+    check('BGM respects mute', bgm['mutedOn'] is False, bgm)
+    check('BGM starts and stops without throwing',
+          bgm['started']['on'] is True or bgm['started']['state'] == 'none', bgm['started'])
 
     # ---------- 9. 최종 오류 ----------
     check('0 console errors at end', len(errs) == 0, errs)

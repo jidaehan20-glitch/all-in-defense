@@ -409,6 +409,95 @@ body::before{
   background:linear-gradient(180deg,#ffe066,#ff9f43);color:#3a2200;
   border-radius:99px;padding:1px 5px;box-shadow:0 0 10px rgba(255,190,80,.5);
 }
+/* v5 — 15칸(5x3) 부대 그리드 */
+.slots-row.n15{grid-template-columns:repeat(5,1fr);gap:5px;}
+.slots-row.n15 .slot{min-height:60px;padding:6px 2px 5px;border-radius:10px;gap:1px;}
+.slots-row.n15 .slot-name{font-size:8.3px;}
+.slots-row.n15 .slot-mult{font-size:8.1px;}
+.slots-row.n15 .slot-spr{width:22px;height:22px;}
+.slots-row.n15 .slot-tier{font-size:6.4px;padding:0 2px;top:2px;left:2px;}
+.slots-row.n15 .slot-empty{font-size:7.6px;}
+.slots-row.n15 .slot-stars{font-size:6.8px;}
+.slots-row.n15 .slot-sell{width:13px;height:13px;font-size:8px;}
+/* 성급(★) 배지 */
+.slot-stars{
+  position:absolute;top:1px;right:2px;font-size:8.5px;line-height:1;font-weight:900;
+  color:#ffe066;text-shadow:0 0 7px rgba(255,207,92,.9);letter-spacing:-.5px;
+}
+.slot-star3 .slot-stars{color:#ff8fe0;text-shadow:0 0 9px rgba(255,75,216,.95);}
+/* 판매 버튼 */
+.slot-sell{
+  position:absolute;bottom:1px;right:1px;width:16px;height:16px;padding:0;
+  border-radius:50%;border:1px solid rgba(255,207,92,.45);background:rgba(16,8,4,.92);
+  color:#ffd76b;font-size:9px;line-height:1;display:grid;place-items:center;
+  cursor:pointer;font-family:inherit;transition:.14s;z-index:3;
+}
+.slot-sell:active{transform:scale(.9);background:#ffd76b;color:#2a1600;}
+.slot.merging{animation:starMerge .62s cubic-bezier(.2,1.4,.4,1) both;}
+@keyframes starMerge{
+  0%{transform:scale(.82);box-shadow:0 0 0 rgba(255,224,102,0);}
+  40%{transform:scale(1.16);box-shadow:0 0 36px rgba(255,224,102,.9);}
+  100%{transform:scale(1);box-shadow:0 0 18px rgba(255,224,102,.4);}
+}
+/* 시너지 표시줄 */
+.syn-bar{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px;}
+.syn{
+  display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:99px;
+  font-size:9.4px;font-weight:900;border:1px solid rgba(120,130,200,.28);
+  background:rgba(255,255,255,.025);color:#767da6;transition:.2s;white-space:nowrap;
+}
+.syn.on{
+  color:#fff;border-color:var(--c);
+  background:linear-gradient(180deg, rgba(255,255,255,.11), rgba(6,6,16,.5));
+  box-shadow:0 0 16px rgba(120,200,255,.16);
+}
+.syn b{color:var(--c);font-size:9.4px;}
+.syn small{font-weight:700;font-size:8.3px;color:#b9bfdc;}
+.syn .dot{width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.3;}
+.syn.on .dot{opacity:1;box-shadow:0 0 7px var(--c);}
+.syn.on small{color:#e8ecff;}
+/* v5 — 악마의 계약 */
+.contract-card{
+  width:100%;max-width:420px;padding:20px;border-radius:22px;
+  border:1px solid rgba(255,75,120,.5);
+  background:linear-gradient(168deg, rgba(46,8,26,.98), rgba(10,4,12,.99));
+  box-shadow:0 30px 70px rgba(0,0,0,.75), 0 0 60px rgba(255,40,90,.18);
+  animation:popIn .3s cubic-bezier(.2,1.2,.4,1) both;max-height:90dvh;overflow:auto;
+}
+.contract-h{margin:2px 0 4px;font-size:22px;font-weight:900;text-align:center;letter-spacing:-.02em;
+  background:linear-gradient(96deg,#ff8fa0,#ff4bd8 60%,#ffcf5c);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.contract-sub{text-align:center;font-size:11px;color:#d9a9c4;margin-bottom:12px;line-height:1.45;}
+.contract-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.contract{
+  display:block;width:100%;text-align:left;padding:11px 12px;border-radius:14px;
+  border:1px solid rgba(255,75,120,.45);color:var(--txt);font-family:inherit;cursor:pointer;
+  background:linear-gradient(160deg,rgba(62,10,30,.95),rgba(16,4,14,.98));transition:.15s;
+  box-shadow:0 0 20px rgba(255,40,90,.1);
+}
+.contract:active{transform:scale(.99);}
+.contract-head{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900;letter-spacing:-.01em;color:#ffd6e2;}
+.contract-head span{font-size:16px;line-height:1;}
+.contract-gain{font-size:10.5px;color:#8dffcb;line-height:1.35;margin-top:5px;}
+.contract-risk{font-size:10.5px;color:#ff9baa;line-height:1.35;}
+.contract-note{font-size:9.6px;color:#8d93b8;text-align:center;margin-top:4px;line-height:1.4;}
+/* 보스 경고 배너 */
+.boss-warn{
+  position:absolute;left:50%;top:17%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;
+  text-align:center;padding:5px 14px;border-radius:10px;
+  border:1px solid rgba(255,90,140,.85);
+  background:linear-gradient(180deg, rgba(70,0,32,.94), rgba(18,0,10,.95));
+  box-shadow:0 0 32px rgba(255,60,110,.55);animation:bossWarn 2.1s ease-out both;
+}
+.boss-warn b{display:block;font-size:12px;letter-spacing:.2em;color:#ff8fb4;text-shadow:0 0 14px rgba(255,70,120,.9);font-weight:900;}
+.boss-warn span{display:block;font-size:8.5px;color:#ffd0e0;letter-spacing:.06em;margin-top:1px;font-weight:700;}
+@keyframes bossWarn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7);}
+  12%{opacity:1;transform:translate(-50%,-50%) scale(1.07);}
+  22%{transform:translate(-50%,-50%) scale(1);}
+  80%{opacity:1;}
+  100%{opacity:0;}
+}
+.hud-pill.contract{border-color:rgba(255,75,120,.6);color:#ffb3c8;}
 
 /* seed */
 .seed-card{padding:12px;}
@@ -462,6 +551,11 @@ body::before{
   min-width:44px;height:30px;border-radius:999px;
   border:1px solid rgba(120,140,255,.45);background:rgba(6,6,16,.75);
   color:#bfe6ff;font-family:inherit;font-weight:800;font-size:11px;cursor:pointer;
+}
+.hud-speed.on{
+  border-color:rgba(255,207,92,.85);color:#ffe7a3;
+  background:linear-gradient(180deg, rgba(255,207,92,.24), rgba(255,207,92,.06));
+  box-shadow:0 0 16px rgba(255,207,92,.35);
 }
 .barrier-wrap{margin-top:auto;}
 .barrier-bar{
@@ -780,7 +874,7 @@ body.lab #app{display:none;}
       <div class="hero-top">
         <div>
           <div class="eyebrow">DARK NEON CASINO · ROGUELITE DEFENSE</div>
-          <h1 class="title">올인 디펜스 <span class="v2-tag">V4 NEON</span></h1>
+          <h1 class="title">올인 디펜스 <span class="v2-tag">V5 NEON</span></h1>
           <div class="subtitle">룰렛으로 소환하고, 더블 업으로 불리고, 전리품은 절대 사라지지 않는다.</div>
         </div>
         <div class="round-badge"><span>ROUND</span><b id="hubRound">1</b></div>
@@ -841,7 +935,7 @@ body.lab #app{display:none;}
       </div>
       <button id="btnReset" class="btn btn-ghost sm danger">초기화</button>
     </div>
-    <div style="text-align:center;font-size:10px;color:#4b5077;margin:18px 0 4px;letter-spacing:.08em;">16-BIT NEON PIXEL BUILD · v4.0 — ALL-IN DEFENSE</div>
+    <div style="text-align:center;font-size:10px;color:#4b5077;margin:18px 0 4px;letter-spacing:.08em;">16-BIT NEON PIXEL BUILD · v5.0 — ALL-IN DEFENSE</div>
   </section>
 
   <!-- ============ DEPLOY ============ -->
@@ -849,11 +943,12 @@ body.lab #app{display:none;}
     <div class="deploy-head">
       <div>
         <div class="eyebrow">ROUND <b id="dpRound">1</b> · 방어 준비</div>
-        <div class="dh-sub">룰렛 1회로 새 유닛을 모집하고, 부대는 라운드마다 그대로 이어집니다</div>
+        <div class="dh-sub">룰렛으로 유닛을 모집해 5×3 타일 15칸을 채우세요 · 부대는 라운드마다 그대로 이어집니다</div>
       </div>
       <div class="spin-counter">남은 스핀<b id="dpSpins">1</b></div>
     </div>
     <div class="deal-active hidden" id="dpDeal"></div>
+    <div class="deal-active hidden" id="dpContract"></div>
     <div class="fever-chip hidden" id="dpFever">🔥 FEVER!</div>
 
     <div class="rsel-wrap" id="rselWrap">
@@ -861,7 +956,7 @@ body.lab #app{display:none;}
         <div class="rsel-pointer" id="rselPointer">▼</div>
         <div class="rsel-track" id="rselTrack"></div>
       </div>
-      <div class="rsel-hint"><span>좌우로 훑는 선형 룰렛 · 1라운드 1회</span><span id="rselState">SPIN</span></div>
+      <div class="rsel-hint"><span>좌우로 훑는 선형 룰렛 · 라운드마다 지급</span><span id="rselState">SPIN</span></div>
     </div>
 
     <div class="roster" id="rosterStrip"></div>
@@ -893,17 +988,18 @@ body.lab #app{display:none;}
 
     <div class="squad-head">
       <span>🛡 현재 부대 <b id="dpSquadCount">0</b>기</span>
-      <span class="squad-slots" id="dpSquadSlots">0/4</span>
-      <span class="squad-hint">라운드가 끝나도 유지</span>
+      <span class="squad-slots" id="dpSquadSlots">0/15</span>
+      <span class="squad-hint">라운드가 끝나도 유지 · 💰 탭하면 판매</span>
     </div>
-    <div id="slotsRow" class="slots-row"></div>
+    <div id="slotsRow" class="slots-row n15"></div>
+    <div id="synBar" class="syn-bar"></div>
 
     <div class="layout-head">
       <span>▦ 배치 맵 <b id="layoutSel">유닛을 탭한 뒤 타일을 탭하세요</b></span>
       <button id="btnAutoPlace" class="btn btn-ghost sm">⚡ 자동 배치</button>
     </div>
     <div class="layout-wrap"><canvas id="layout"></canvas></div>
-    <div class="layout-hint" id="layoutHint">내부 네온 타일에 유닛을 배치하세요 · 배치는 라운드가 바뀜도 유지됩니다</div>
+    <div class="layout-hint" id="layoutHint">내부 15칸(5×3) 타일에 유닛을 배치하세요 · 같은 직업·같은 성급 유닛을 탭하면 합체됩니다</div>
 
     <div class="card seed-card">
       <div class="seed-head">🪙 시드머니 배팅 <span class="eyebrow">선택 사항</span></div>
@@ -937,6 +1033,7 @@ body.lab #app{display:none;}
           <div class="hud-pill">ROUND <b id="hudRound">1</b></div>
           <div class="hud-pill">적 <b id="hudLeft">0</b></div>
           <div class="hud-pill chips">💎 <b id="hudChips">0</b></div>
+          <div class="hud-pill" id="hudContractPill" style="display:none">😈 <b id="hudContractName">계약</b></div>
           <div class="fever-chip hidden" id="hudFever">🔥 FEVER</div>
           <button id="btnSpeed" class="hud-speed">×1</button>
         </div>
@@ -945,6 +1042,7 @@ body.lab #app{display:none;}
           <div class="barrier-label"><span>성벽</span><span id="barrierText">100 / 100</span></div>
         </div>
       </div>
+      <div class="boss-warn hidden" id="bossWarn"><b>⚠ BOSS WAVE ⚠</b><span>피트 보스 접근 중</span></div>
     </div>
     <div class="battle-panel card" id="battlePanel">
       <div class="bp-units" id="bpUnits"></div>
@@ -971,6 +1069,17 @@ body.lab #app{display:none;}
       <button id="btnResHub" class="btn btn-ghost">허브에서 업그레이드</button>
     </div>
     <div class="result-note" id="resNote">전리품은 실패해도 사라지지 않습니다.</div>
+  </div>
+</div>
+
+<div id="overlayContract" class="overlay hidden">
+  <div class="contract-card">
+    <div class="result-kicker">DEVIL'S CONTRACT · ROUND <b id="cmpRound">3</b></div>
+    <h2 class="contract-h">😈 악마의 계약</h2>
+    <p class="contract-sub">보스 라운드입니다. 판을 키울 기회—대가는 이번 라운드 안에서 치릅니다.</p>
+    <div id="contractList" class="contract-list"></div>
+    <button id="btnContractDecline" class="btn btn-ghost btn-block deal-decline">계약 거절 (그냥 진행)</button>
+    <div class="contract-note">모든 효과는 <b>이번 라운드 한정</b>입니다.</div>
   </div>
 </div>
 
@@ -1058,13 +1167,13 @@ var RARITY_ORDER = ['common','rare','epic','legend'];
 
 var UNITS = {
   /* 일반 — 든든한 기준선 */
-  sword:  {key:'sword',  name:'검객',    hero:'스테디 히어로',   rarity:'common', spr:'sword',  ico:'\u2694\uFE0F', color:'#63ecff', dmg:8,  range:165, cd:0.55, kind:'melee',  note:'근접 연격'},
+  sword:  {key:'sword',  name:'검객',    hero:'스테디 히어로',   rarity:'common', spr:'sword',  ico:'\u2694\uFE0F', color:'#63ecff', dmg:8,  range:195, cd:0.55, kind:'melee',  note:'근접 연격'},
   archer: {key:'archer', name:'사수',    hero:'카드 샤프',       rarity:'common', spr:'archer', ico:'\uD83C\uDFB4', color:'#ff6b8b', dmg:13, range:330, cd:0.95, kind:'shot',   note:'카드 저격'},
   /* 희귀 — 다중 타격/냉각으로 확실히 한 단계 위 */
   frost:  {key:'frost',  name:'빙결술사', hero:'프로스트 딜러',   rarity:'rare',   spr:'frost',  ico:'\u2744\uFE0F', color:'#8ff0ff', dmg:16, range:300, cd:0.85, kind:'frost', note:'빙결 저격·감속'},
   mage:   {key:'mage',   name:'번개술사', hero:'하이롤러 메이지', rarity:'rare',   spr:'mage',   ico:'\u26A1', color:'#b06bff', dmg:9,  range:270, cd:0.90, kind:'chain',  note:'연쇄 번개'},
   /* 영웅 — 단일 대상 폭딜 */
-  shadow: {key:'shadow', name:'암살자',   hero:'그림자 닌자',     rarity:'epic',   spr:'shadow', ico:'\uD83D\uDDF1\uFE0F', color:'#a25cff', dmg:15, range:150, cd:0.40, kind:'melee',  note:'연속 참격·치명'},
+  shadow: {key:'shadow', name:'암살자',   hero:'그림자 닌자',     rarity:'epic',   spr:'shadow', ico:'\uD83D\uDDF1\uFE0F', color:'#a25cff', dmg:15, range:185, cd:0.40, kind:'melee',  note:'연속 참격·치명'},
   /* 전설 — 광역 한방이 판을 바꾸는 포격수 */
   cannon: {key:'cannon', name:'포격수',   hero:'칩 캐논',         rarity:'legend', spr:'cannon', ico:'\uD83D\uDCA5', color:'#ffb347', dmg:48, range:350, cd:1.35, kind:'aoe', aoe:64, note:'광역 포격'}
 };
@@ -1082,6 +1191,69 @@ var TIER_BASE_POWER = (function(){
   return n ? sum/n : 1;
 })();
 function unitTierRatio(t){ return unitTierPower(t) / TIER_BASE_POWER; }
+
+/* =========================================================
+   v5 — 성급(★) · 판매 · 시너지
+   ========================================================= */
+var STAR_MAX = 3;
+var STAR_DMG  = [1, 2.0, 3.6];    /* ★1 · ★2 · ★3 공격력 배율 */
+var STAR_SELL = [1, 2.6, 5.4];    /* 판매가 배율 */
+var SELL_BASE = { common:14, rare:26, epic:48, legend:84 };
+function starOf(u){
+  var s = Math.round(num(u && u.star));
+  if(!s) s = 1 + Math.min(2, Math.max(0, Math.floor(num(u && u.merges))));  /* 구버전 merges → 성급 */
+  return clamp(s, 1, STAR_MAX);
+}
+function starGlyph(n){ var s = '', k = clamp(n||1,1,STAR_MAX); for(var i=0;i<k;i++) s += '\u2605'; return s; }
+function starDmgMul(n){ return STAR_DMG[clamp((n||1)-1, 0, STAR_MAX-1)]; }
+function sellPrice(u){
+  if(!u || !UNITS[u.t]) return 0;
+  var R = rarityOf(u.t);
+  var base = SELL_BASE[R.id] || SELL_BASE.common;
+  var mt = Math.max(1, u.mult || 1);
+  return Math.round(base * STAR_SELL[starOf(u)-1] * (1 + 0.28 * Math.log(mt) / Math.LN2));
+}
+
+/* 시너지: 부대 구성이 곧 화력 */
+var SYN_DEFS = [
+  { id:'superconduct', name:'초전도', ico:'\u2744\uFE0F\u26A1', color:'#8ff0ff', need:['frost','mage'],
+    short:'번개 \uD53C\uD574 +75%',
+    desc:'빙결술사 + 번개술사 \u2014 빙결\u00B7감속된 적에게 주는 번개 피해 +75%' },
+  { id:'assassins', name:'암살단', ico:'\uD83D\uDDE1\uFE0F', color:'#c08bff', need:['sword','shadow'],
+    short:'치명타 30%',
+    desc:'검객 + 암살자 \u2014 두 직업의 공격이 30% 확률로 치명타(\u00D71.8)' },
+  { id:'barrage', name:'포화 지원', ico:'\uD83C\uDFAF', color:'#ffb347', need:['archer','cannon'],
+    short:'공속 +20% \u00B7 광역 +25%',
+    desc:'사수 + 포격수 \u2014 두 직업 공격속도 +20%, 포격\u00B7폭발 범위 +25%' },
+  { id:'fullhouse', name:'풀 하우스', ico:'\u2660\uFE0F', color:'#ffcf5c',
+    need:['sword','archer','frost','mage','shadow','cannon'],
+    short:'전원 공격력 +12%',
+    desc:'6직업 전원 배치 \u2014 모든 유닛 공격력 +12%' }
+];
+function refreshSyn(){
+  var have = {}, i, k;
+  if(G && G.slots){ for(i=0;i<G.slots.length;i++) have[G.slots[i].t] = true; }
+  var map = {};
+  for(i=0;i<SYN_DEFS.length;i++){
+    var d = SYN_DEFS[i], ok = true;
+    for(k=0;k<d.need.length;k++){ if(!have[d.need[k]]){ ok = false; break; } }
+    if(ok) map[d.id] = true;
+  }
+  if(G) G.syn = map;
+  return map;
+}
+function synOn(id){ return !!(G && G.syn && G.syn[id]); }
+function unitCd(u){
+  var U = UNITS[u.t];
+  var as = (synOn('barrage') && (u.t === 'archer' || u.t === 'cannon')) ? 0.20 : 0;
+  return U.cd / (1 + as);
+}
+function unitAoe(u){
+  var U = UNITS[u.t];
+  if(!U.aoe) return 0;
+  return synOn('barrage') ? U.aoe * 1.25 : U.aoe;
+}
+function boltMul(e){ return (synOn('superconduct') && e && (e.slowT || 0) > 0) ? 1.75 : 1; }
 
 /* ---------- 1.5 직업별 시그니처 스킬 (기본 공격 N회마다 발동) ---------- */
 var SKILLS = {
@@ -1131,13 +1303,14 @@ var SEGMENTS = [
 ];
 
 /* 업그레이드 비용(v4): 초반은 부담 없이, 뒤로 갈수록 확실히 비싸진다.
-   전리품이 귀해진 만큼 최대치까지는 여러 판에 걸쳐 쌓아 올리는 장기 목표. */
+   전리품이 귀해진 만큼 최대치까지는 여러 판에 걸쳐 쌓아 올리는 장기 목표.
+   v5: 부대 상한이 15칸이 되면서 '추가 방어 슬롯'을 '룰렛 추가 스핀'으로 교체. */
 var UPGRADES = [
   {id:'atk',  name:'예리한 칼날',   ico:'\uD83D\uDDE1\uFE0F', max:12, desc:'모든 유닛 공격력 +8%',        cost:function(l){ return Math.round(26 * Math.pow(1.33,l)); }},
   {id:'hull', name:'강철 성벽',     ico:'\uD83E\uDDF1', max:12, desc:'성벽 최대 체력 +30',            cost:function(l){ return Math.round(30 * Math.pow(1.33,l)); }},
   {id:'luck', name:'행운의 눈',     ico:'\uD83C\uDF40', max:8,  desc:'더블 업 성공률 +2.5%p',        cost:function(l){ return Math.round(40 * Math.pow(1.38,l)); }},
   {id:'loot', name:'전리품 탐지',   ico:'\uD83D\uDC8E', max:10, desc:'전리품 획득 +12%',            cost:function(l){ return Math.round(26 * Math.pow(1.33,l)); }},
-  {id:'slot', name:'추가 방어 슬롯', ico:'\uD83D\uDEE1\uFE0F', max:2,  desc:'방어 슬롯 +1개',               cost:function(l){ return [220, 520][l]; }}
+  {id:'spin', name:'룰렛 추가 스핀', ico:'\uD83C\uDFB0', max:2,  desc:'라운드마다 룰렛 +1회',         cost:function(l){ return [220, 520][l]; }}
 ];
 function upDef(id){ for(var i=0;i<UPGRADES.length;i++){ if(UPGRADES[i].id===id) return UPGRADES[i]; } return null; }
 
@@ -2102,6 +2275,83 @@ var DEALS = [
     apply:function(){ return { hullPlus:120, luckAdd:-0.08, label:'보호세' }; } }
 ];
 
+/* ---------- v5: 악마의 계약 (3의 배수 보스 라운드 · 전투 전) ----------
+   상시로는 선택, 대가는 이번 라운드 안에서 바로 치른다. */
+var CONTRACTS = [
+  { id:'greed', ico:'\uD83C\uDFB0', name:'탐욕의 계약',
+    gain:'이번 라운드 룰렛 1회 추가', risk:'이번 라운드 성벽 최대 체력 \u221220%',
+    apply:function(){ return { extraSpins:1, hullMul:0.80, tag:'룰렛 +1 \u00B7 성벽 \u221220%' }; } },
+  { id:'haste', ico:'\uD83D\uDC5F', name:'질주의 계약',
+    gain:'이번 라운드 전리품 드랍률 2배', risk:'이번 라운드 적 이동속도 +25%',
+    apply:function(){ return { dropMul:2, enemySpd:1.25, tag:'드랍 \u00D72 \u00B7 적 속도 +25%' }; } },
+  { id:'blood', ico:'\uD83E\uDE78', name:'피의 계약',
+    gain:'이번 라운드 모든 유닛 공격력 +35%', risk:'이번 라운드 클리어 칩 보상 \u221230%',
+    apply:function(){ return { atkMul:1.35, rewardMul:0.70, tag:'공격력 +35% \u00B7 칩 보상 \u221230%' }; } },
+  { id:'luck', ico:'\u2660\uFE0F', name:'도박의 계약',
+    gain:'이번 라운드 더블 업 성공률 +20%p', risk:'이번 라운드 클리어 칩 보상 \u221250%',
+    apply:function(){ return { luckAdd:0.20, rewardMul:0.50, tag:'더블업 +20%p \u00B7 칩 보상 \u221250%' }; } },
+  { id:'hoard', ico:'\uD83D\uDC8E', name:'수전노의 계약',
+    gain:'이번 라운드 전리품 획득 \u00D72', risk:'이번 라운드 성벽 최대 체력 \u221235%',
+    apply:function(){ return { lootMul:2, hullMul:0.65, tag:'전리품 \u00D72 \u00B7 성벽 \u221235%' }; } }
+];
+var contractPicks = [];
+function openContract(){
+  if(!G) return;
+  var pool = CONTRACTS.slice(), picks = [];
+  while(picks.length < 3 && pool.length){
+    picks.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]);
+  }
+  contractPicks = picks;
+  var list = $('contractList');
+  if(list){
+    var h = '';
+    for(var i=0;i<picks.length;i++){
+      var c = picks[i];
+      h += '<button class="contract" data-contract="' + c.id + '">' +
+        '<div class="contract-head"><span>' + c.ico + '</span>' + c.name + '</div>' +
+        '<div class="contract-gain">+ ' + c.gain + '</div>' +
+        '<div class="contract-risk">\u2212 ' + c.risk + '</div></button>';
+    }
+    list.innerHTML = h;
+  }
+  if($('cmpRound')) $('cmpRound').textContent = G.round;
+  var el = $('overlayContract'); if(el) el.classList.remove('hidden');
+  sfx('boss');
+}
+function closeContract(){ var el = $('overlayContract'); if(el) el.classList.add('hidden'); }
+function applyContract(id){
+  if(!G) return null;
+  var d = null;
+  for(var i=0;i<contractPicks.length;i++){ if(contractPicks[i].id === id) d = contractPicks[i]; }
+  if(!d) return null;
+  var mod = d.apply() || {};
+  G.contractId = d.id;
+  G.contractName = d.name;
+  G.contractTag = mod.tag || '';
+  if(mod.extraSpins){ G.spinsLeft += mod.extraSpins; G.spinsTotal += mod.extraSpins; }
+  if(mod.hullMul){
+    G.hullMax = Math.max(1, Math.round(G.hullMax * mod.hullMul));
+    G.hull = Math.min(G.hull, G.hullMax);
+  }
+  if(mod.dropMul)   G.dropMul   = (G.dropMul   || 1) * mod.dropMul;
+  if(mod.enemySpd)  G.enemySpd  = (G.enemySpd  || 1) * mod.enemySpd;
+  if(mod.atkMul)    G.atkDeal   = (G.atkDeal   || 1) * mod.atkMul;
+  if(mod.lootMul)   G.lootDeal  = (G.lootDeal  || 1) * mod.lootMul;
+  if(mod.luckAdd)   G.luckDeal  = (G.luckDeal  || 0) + mod.luckAdd;
+  if(mod.rewardMul) G.rewardMul = (G.rewardMul || 1) * mod.rewardMul;
+  closeContract();
+  renderDeploy();
+  syncTop();
+  toast('\uD83D\uDE08 ' + d.name + ' 체결 \u2014 ' + (mod.tag || ''), 'gold');
+  sfx('fever'); shakeScreen();
+  return mod;
+}
+function declineContract(){
+  closeContract();
+  sfx('deny');
+  toast('계약을 거절했습니다 \u2014 이번 라운드는 그대로 진행', '');
+}
+
 function pickTraitKey(){ return TRAIT_KEYS[Math.floor(Math.random()*TRAIT_KEYS.length)]; }
 function grantUltraItem(traitKey){
   var k = traitKey || pickTraitKey();
@@ -2144,7 +2394,7 @@ function freshSave(){
            fever:0, deal:null,
            passive:{ loot:0, atk:0, hull:0, luck:0 },
            mythic:0,
-           up:{ atk:0, hull:0, luck:0, loot:0, slot:0 } };
+           up:{ atk:0, hull:0, luck:0, loot:0, spin:0 } };
 }
 var S = freshSave();
 
@@ -2168,7 +2418,7 @@ function loadSave(){
       for(var si=0; si<o.squad.length && S.squad.length < slotMax(); si++){
         var sq = o.squad[si];
         if(!sq || !UNITS[sq.t]) continue;
-        S.squad.push({ t:sq.t, mult: clamp(Math.round(num(sq.mult)) || 1, 1, MAX_MULT), merges: Math.max(0, Math.floor(num(sq.merges))), tile: (typeof sq.tile === 'number' && sq.tile >= 0 ? Math.floor(sq.tile) : -1) });
+        S.squad.push({ t:sq.t, mult: clamp(Math.round(num(sq.mult)) || 1, 1, MAX_MULT), star: starOf(sq), merges: Math.max(0, Math.floor(num(sq.merges))), tile: (typeof sq.tile === 'number' && sq.tile >= 0 ? Math.floor(sq.tile) : -1) });
       }
     }
     S.items = { common:0, rare:0, epic:0, ultra:0 };
@@ -2232,7 +2482,8 @@ function luckBonus(){
     + 0.01 * (S.mythic||0)
     - 0.05 * (S.traits?S.traits.berserk:0);
 }
-function slotMax(){ return 4 + S.up.slot; }
+/* v5: 부대 상한 = 전장의 모든 타일(5×3 = 15칸). 계약(슬롯 −N)만 일시적으로 줄인다. */
+function slotMax(){ return TILES.length; }
 function curSlotMax(){ return Math.max(1, slotMax() - ((G && G.slotMinus) || 0)); }
 function availChips(){ return Math.max(0, S.chips - S.vault); }
 
@@ -2374,6 +2625,74 @@ function sfx(name){
   }
 }
 
+
+/* ---------- 4.4 v5: 칩튠 BGM (WebAudio · 사용자 제스처 후 시작 · 음소거 존중) ----------
+   예약 재생(setInterval + lookahead)으로 끊김 없이 돌리고,
+   iOS Safari 등에서 AudioContext 가 잠겨 있어도 조용히 무시한다. */
+var BGM = { on:false, timer:0, step:0, next:0, stepDur:0.145, vol:0.05 };
+var BGM_SEQ = {
+  lead: [69,0,72,0,76,0,72,0, 67,0,71,0,74,0,71,0, 69,0,72,0,77,0,76,0, 74,0,71,0,67,0,64,0],
+  bass: [45,0,45,0,52,0,45,0, 43,0,43,0,50,0,43,0, 41,0,41,0,48,0,41,0, 43,0,43,0,50,0,50,0]
+};
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function bgmStart(){
+  try{
+    if(S.muted) return;
+    var ac = ensureAudio();
+    if(!ac) return;
+    if(ac.state === 'suspended' && ac.resume){ try{ ac.resume(); }catch(e){} }
+    if(BGM.on) return;
+    BGM.on = true; BGM.step = 0;
+    BGM.next = ac.currentTime + 0.08;
+    if(BGM.timer){ clearInterval(BGM.timer); BGM.timer = 0; }
+    BGM.timer = setInterval(bgmTick, 90);
+  }catch(e){ bgmStop(); }
+}
+function bgmStop(){
+  BGM.on = false;
+  if(BGM.timer){ clearInterval(BGM.timer); BGM.timer = 0; }
+}
+function bgmTick(){
+  try{
+    var ac = AC;
+    if(!ac || !BGM.on) return;
+    if(S.muted){ bgmStop(); return; }
+    if(ac.state === 'suspended') return;    /* 제스처 전에는 조용히 대기 */
+    var guard = 0;
+    while(BGM.next < ac.currentTime + 0.30 && guard++ < 8){
+      bgmStep(BGM.next, BGM.step);
+      BGM.next += BGM.stepDur;
+      BGM.step = (BGM.step + 1) % 32;
+    }
+  }catch(e){ bgmStop(); }
+}
+function bgmStep(t0, i){
+  var ac = AC;
+  if(!ac) return;
+  try{
+    var ln = BGM_SEQ.lead[i], bs = BGM_SEQ.bass[i];
+    if(ln){
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(midiHz(ln), t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(BGM.vol * 0.55, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t0); o.stop(t0 + 0.16);
+    }
+    if(bs){
+      var o2 = ac.createOscillator(), g2 = ac.createGain();
+      o2.type = 'triangle';
+      o2.frequency.setValueAtTime(midiHz(bs), t0);
+      g2.gain.setValueAtTime(0.0001, t0);
+      g2.gain.exponentialRampToValueAtTime(BGM.vol, t0 + 0.014);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+      o2.connect(g2); g2.connect(ac.destination);
+      o2.start(t0); o2.stop(t0 + 0.26);
+    }
+  }catch(e){ /* 오디오 실패는 게임 진행을 막지 않는다 */ }
+}
 
 /* ---------- 4.5 v2 연출 헬퍼 ---------- */
 var rarTimer = 0, coinTimer = 0, shakeTimer = 0;
@@ -2827,8 +3146,8 @@ function vaultAll(){
 }
 
 /* ---------- 7. 배치 단계 ---------- */
-/* 라운드당 룰렛 스핀 1회 — 부대는 라운드마다 영구 유지된다 */
-function spinsForRound(r){ return 1; }
+/* 라운드당 룰렛 스핀 — 3라운드마다 +1회, 업그레이드로 +최대 2회. 부대는 라운드마다 영구 유지된다 */
+function spinsForRound(r){ return 1 + Math.floor(Math.max(0, (r || 1) - 1) / 3) + (S.up.spin || 0); }
 
 /* 저장된 영구 부대 복사본 */
 function squadCopy(){
@@ -2837,7 +3156,7 @@ function squadCopy(){
   for(var i=0;i<src.length;i++){
     var u = src[i];
     if(!u || !UNITS[u.t]) continue;
-    out.push({ t:u.t, mult:u.mult, merges:u.merges||0, tile:(u.tile != null ? u.tile : -1) });
+    out.push({ t:u.t, mult:u.mult, star:starOf(u), merges:u.merges||0, tile:(u.tile != null ? u.tile : -1) });
   }
   return out;
 }
@@ -2845,9 +3164,9 @@ function squadCopy(){
 function persistSquad(){
   if(!G) return;
   var out = [], i;
-  for(i=0;i<G.slots.length;i++) out.push({ t:G.slots[i].t, mult:G.slots[i].mult, merges:G.slots[i].merges||0, tile:(G.slots[i].tile != null ? G.slots[i].tile : -1) });
+  for(i=0;i<G.slots.length;i++) out.push({ t:G.slots[i].t, mult:G.slots[i].mult, star:starOf(G.slots[i]), merges:G.slots[i].merges||0, tile:(G.slots[i].tile != null ? G.slots[i].tile : -1) });
   if(G.slotTrim){
-    for(i=0;i<G.slotTrim.length;i++) out.push({ t:G.slotTrim[i].t, mult:G.slotTrim[i].mult, merges:G.slotTrim[i].merges||0, tile:(G.slotTrim[i].tile != null ? G.slotTrim[i].tile : -1) });
+    for(i=0;i<G.slotTrim.length;i++) out.push({ t:G.slotTrim[i].t, mult:G.slotTrim[i].mult, star:starOf(G.slotTrim[i]), merges:G.slotTrim[i].merges||0, tile:(G.slotTrim[i].tile != null ? G.slotTrim[i].tile : -1) });
   }
   S.squad = out;
   save();
@@ -2856,13 +3175,14 @@ function persistSquad(){
 function startRun(round){
   var deal = S.deal || null;
   SEL.win = -1;                     /* 새 라운드는 포인터를 초기화 */
+  closeContract();                  /* 이전 라운드의 계약 창이 남아 있으면 닫는다 */
   var hullBase = hullMaxFor(round);
   var hull = Math.max(40, Math.round(hullBase * (deal && deal.hullMul ? deal.hullMul : 1) + (deal && deal.hullPlus ? deal.hullPlus : 0)));
   var fever = (S.fever || 0) >= FEVER_MAX;
   G = {
     round: round,
     hullMax: hull, hull: hull,
-    slots: [],
+    slots: [], slotTrim: [],
     spinsTotal: spinsForRound(round), spinsLeft: spinsForRound(round),
     phase: 'idle', pending: null,
     seedPct: 0, seed: 0, seedMult: 1,
@@ -2871,8 +3191,8 @@ function startRun(round){
     wheelAngle: 0, geom: null,
     wave: [], spawned: 0, spawnTimer: 0, time: 0, speed: 1,
     enemies: [], shots: [], fx: [], pops: [],
-    resultWin: false, lastPop: -1, dealerDue: false,
-    flash: null, skillLog: [], skillStats: {}, sel: -1, slotTrim: [],
+    resultWin: false, lastPop: -1, mergePulse: -1, dealerDue: false,
+    flash: null, skillLog: [], skillStats: {}, sel: -1,
     fever: fever,
     dealLabel: deal ? deal.label : null,
     dealDesc: deal ? dealDesc(deal) : '',
@@ -2881,7 +3201,10 @@ function startRun(round){
     luckDeal: (deal && deal.luckAdd) || 0,
     slotMinus: (deal && deal.slotMinus) || 0,
     freeDouble: (deal && deal.freeDouble) || 0,
-    martyrLeft: (S.traits && S.traits.martyr) || 0
+    martyrLeft: (S.traits && S.traits.martyr) || 0,
+    /* v5 */
+    syn: {}, drops: 0, dropMul: 1, enemySpd: 1, rewardMul: 1,
+    contractId: null, contractName: null, contractTag: null
   };
   S.deal = null; save();
   /* 영구 부대 불러오기 — 이전 라운드 유닛이 그대로 이어진다 */
@@ -2889,6 +3212,7 @@ function startRun(round){
   var cap = curSlotMax();
   G.slots = squad.slice(0, cap);
   G.slotTrim = squad.slice(cap);
+  refreshSyn();
   sfx('spin');
   showScreen('deploy');
   drawWheel();
@@ -2898,14 +3222,17 @@ function startRun(round){
     shakeScreen();
   }
   document.body.classList.toggle('fever', !!fever);
+  /* v5: 보스 라운드(3의 배수)에는 전투 전에 '악마의 계약'을 제안한다 */
+  if(round % 3 === 0) openContract();
 }
 
 function unitDamage(u){
   var U = UNITS[u.t];
   var roundPow = 1 + 0.055 * ((G ? G.round : S.round) - 1);   /* 라운드가 오르면 유닛도 조금 강해진다(적만큼은 아니다) */
-  return U.dmg * u.mult * (1 + 0.6 * (u.merges||0)) * atkMult() * roundPow * ((G && G.atkDeal) || 1);
+  var synMul = synOn('fullhouse') ? 1.12 : 1;
+  return U.dmg * u.mult * starDmgMul(starOf(u)) * atkMult() * roundPow * ((G && G.atkDeal) || 1) * synMul;
 }
-function unitPower(u){ return unitDamage(u) / UNITS[u.t].cd; }
+function unitPower(u){ return unitDamage(u) / unitCd(u); }
 
 function renderDeploy(){
   if(!G) return;
@@ -2932,6 +3259,13 @@ function renderDeploy(){
       dl.textContent = '😈 계약 ' + G.dealLabel + (G.dealDesc ? ' · ' + G.dealDesc : '');
     } else dl.classList.add('hidden');
   }
+  var ct = $('dpContract');
+  if(ct){
+    if(G.contractName){
+      ct.classList.remove('hidden');
+      ct.textContent = '😈 이번 라운드 계약: ' + G.contractName + (G.contractTag ? ' · ' + G.contractTag : '');
+    } else ct.classList.add('hidden');
+  }
   var fv = $('dpFever');
   if(fv) fv.classList.toggle('hidden', !G.fever);
   if($('rselState')) $('rselState').textContent = (G.phase === 'spinning' ? '...' : (G.spinsLeft > 0 ? 'SPIN' : 'END'));
@@ -2955,27 +3289,49 @@ function renderSlots(){
   var squadN = G.slots.length + ((G.slotTrim && G.slotTrim.length) || 0);
   if($('dpSquadCount')) $('dpSquadCount').textContent = squadN;
   if($('dpSquadSlots')) $('dpSquadSlots').textContent = Math.min(squadN, max) + '/' + max;
-  row.className = 'slots-row' + (max === 5 ? ' n5' : (max === 6 ? ' n6' : ''));
+  row.className = 'slots-row' + (max === 15 ? ' n15' : (max === 5 ? ' n5' : (max === 6 ? ' n6' : '')));
   var html = '';
   for(var i=0;i<max;i++){
     var u = G.slots[i];
     if(u){
-      var U = UNITS[u.t], R = rarityOf(u.t);
+      var U = UNITS[u.t], R = rarityOf(u.t), st = starOf(u);
       var dmg = Math.round(unitDamage(u));
       var selCls = (G.sel === i) ? ' sel' : '';
-      html += '<div class="slot filled rar-' + R.id + (i === G.lastPop ? ' pop' : '') + selCls + '" data-idx="' + i + '" title="' + U.name + ' [' + R.name + '] 공격력 ' + dmg + ' · 탭해서 이동">' +
-        (u.merges ? '<span class="slot-merge">+' + u.merges + '</span>' : '') +
+      html += '<div class="slot filled rar-' + R.id + (st >= 3 ? ' slot-star3' : '') + (i === G.lastPop ? ' pop' : '') + (i === G.mergePulse ? ' merging' : '') + selCls + '" data-idx="' + i + '" title="' + U.name + ' ' + starGlyph(st) + ' [' + R.name + '] 공격력 ' + dmg + ' · 탭해서 이동 · 💰 ' + sellPrice(u) + '">' +
+        '<span class="slot-stars">' + starGlyph(st) + '</span>' +
         '<span class="slot-tier" style="color:' + R.color + ';border-color:' + hexA(R.color,.55) + '">' + R.name + '</span>' +
+        '<button class="slot-sell" data-sell="' + i + '" aria-label="' + U.name + ' 판매" title="판매 +' + sellPrice(u) + '">\uD83D\uDCB0</button>' +
         '<div class="slot-ico"><img class="slot-spr" src="' + (U.imgUrl||'') + '" alt="' + U.name + '"></div>' +
         '<div class="slot-name" style="color:' + U.color + '">' + U.name + '</div>' +
         '<div class="slot-mult">×' + u.mult + ' · ' + dmg + '</div></div>';
     } else {
-      html += '<div class="slot"><div class="slot-empty">빈 슬롯</div></div>';
+      html += '<div class="slot"><div class="slot-empty">빈 칸</div></div>';
     }
   }
   row.innerHTML = html;
   G.lastPop = -1;
+  G.mergePulse = -1;
+  refreshSyn();
+  renderSynBar();
   updateLayoutHint();
+}
+
+/* 시너지 현황 — 지금 켜진 것과 필요한 조합을 바로 보이게 */
+function renderSynBar(){
+  var box = $('synBar'); if(!box) return;
+  if(!G){ box.innerHTML = ''; return; }
+  var have = {}, i;
+  for(i=0;i<G.slots.length;i++) have[G.slots[i].t] = true;
+  var h = '';
+  for(i=0;i<SYN_DEFS.length;i++){
+    var d = SYN_DEFS[i], ok = !!(G.syn && G.syn[d.id]);
+    var needTxt = [];
+    for(var k=0;k<d.need.length;k++) needTxt.push(UNITS[d.need[k]].name);
+    h += '<div class="syn' + (ok ? ' on' : '') + '" style="--c:' + d.color + '" title="' + d.desc + '">' +
+      '<span class="dot"></span><b>' + d.ico + ' ' + d.name + '</b>' +
+      '<small>' + (ok ? d.short : needTxt.join('+')) + '</small></div>';
+  }
+  box.innerHTML = h;
 }
 
 /* ---------- 배치 맵: 타일 탭 배치/교환 ---------- */
@@ -3003,6 +3359,43 @@ function unitAtTile(ti){
   for(var i=0;i<G.slots.length;i++){ if(G.slots[i].tile === ti) return i; }
   return -1;
 }
+/* v5 — 합체: 같은 직업 · 같은 성급 · ★3 미만 */
+function canMerge(a, b){
+  if(!a || !b || a === b) return false;
+  if(a.t !== b.t) return false;
+  var sa = starOf(a);
+  return sa === starOf(b) && sa < STAR_MAX;
+}
+function mergeUnits(dst, src){
+  if(!G || dst === src || !G.slots[dst] || !G.slots[src]) return false;
+  var a = G.slots[dst], b = G.slots[src];
+  if(!canMerge(a, b)) return false;
+  a.star = starOf(a) + 1;
+  a.merges = (a.merges||0) + 1;
+  a.mult = Math.max(a.mult || 1, b.mult || 1);
+  G.slots.splice(src, 1);
+  G.sel = -1;
+  G.mergePulse = (src < dst) ? dst - 1 : dst;
+  persistSquad();
+  renderSlots(); drawLayout();
+  toast(UNITS[a.t].name + ' ' + starGlyph(starOf(a)) + ' 합체! 공격력 \u00D7' + starDmgMul(starOf(a)), 'gold');
+  sfx('fusion'); shakeScreen();
+  return true;
+}
+/* v5 — 판매: 희귀도·성급·배율에 따라 전리품으로 환금 */
+function sellUnit(i){
+  if(!G || !G.slots[i]) return false;
+  if(G.phase === 'battle') return false;
+  var u = G.slots[i], price = sellPrice(u), nm = UNITS[u.t].name, st = starOf(u);
+  S.chips += price;
+  G.slots.splice(i, 1);
+  G.sel = -1;
+  save(); syncTop(); persistSquad(); renderDeploy(); drawLayout();
+  toast(nm + ' ' + starGlyph(st) + ' 판매 \u2192 +' + fmt(price) + ' 전리품', 'gold');
+  sfx('coin');
+  ensureSquad();
+  return true;
+}
 
 function drawLayout(){
   if(!Lctx || !G) return;
@@ -3028,9 +3421,19 @@ function drawLayout(){
       ctx.strokeStyle = '#ffe066';
       ctx.lineWidth = 3;
       ctx.strokeRect(T.x-45, T.y-39, 90, 78);
+      /* 사거리 미리보기 — "어디에 놓아야 닿는지"를 바로 보여준다 */
+      ctx.globalAlpha = .10;
+      ctx.fillStyle = U.color;
+      ctx.beginPath(); ctx.arc(T.x, T.y, U.range, 0, TAU); ctx.fill();
+      ctx.globalAlpha = .55;
+      ctx.strokeStyle = hexA(U.color, .7);
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath(); ctx.arc(T.x, T.y, U.range, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
-    var R = rarityOf(u.t);
+    var R = rarityOf(u.t), st = starOf(u);
     var set = SPR[U.spr];
     if(set) blitSpr(ctx, set, (Math.floor(now()/420 + i) % 2), T.x, T.y + 30, 1.6);
     ctx.save();
@@ -3039,13 +3442,30 @@ function drawLayout(){
     ctx.strokeStyle = hexA(R.color, .55);
     ctx.lineWidth = 2;
     ctx.strokeRect(T.x-44, T.y-38, 88, 76);
+    /* 합체 가능 상대 하이라이트 */
+    if(G.sel >= 0 && G.sel !== i && G.slots[G.sel] && canMerge(G.slots[G.sel], u)){
+      ctx.globalAlpha = .55 + .35*Math.sin(now()/180);
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(T.x-46, T.y-40, 92, 80);
+      ctx.globalAlpha = .95;
+      ctx.fillStyle = '#ffe066';
+      ctx.font = '900 10px ' + PIXFONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('\uD569\uCCB4', T.x, T.y + 52);
+    }
     ctx.globalAlpha = 1;
     ctx.font = '900 9px ' + PIXFONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(6,3,12,.82)';
     ctx.fillRect(T.x-40, T.y-37, 80, 13);
     ctx.fillStyle = R.color;
-    ctx.fillText(U.name + (u.mult > 1 ? ' \u00D7' + u.mult : ''), T.x + 4, T.y - 30);
+    ctx.textAlign = 'left';
+    ctx.fillText(U.name + (u.mult > 1 ? ' \u00D7' + u.mult : ''), T.x - 20, T.y - 30);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = st >= 3 ? '#ff8fe0' : '#ffe066';
+    ctx.fillText(starGlyph(st), T.x + 36, T.y - 30);
+    ctx.textAlign = 'center';
     /* 등급 배지 */
     ctx.fillStyle = R.color;
     ctx.fillRect(T.x-38, T.y-35, 4, 8);
@@ -3056,19 +3476,21 @@ function drawLayout(){
   ctx.font = '900 9px ' + PIXFONT;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(150,170,230,.55)';
-  ctx.fillText('TAP UNIT \u2192 TAP TILE   \u00B7   ' + G.slots.length + '/' + curSlotMax() + ' DEPLOYED', LW/2, LH - 9);
-  ctx.restore();
+  ctx.fillText('TAP UNIT \u2192 TAP TILE   \u00B7   ' + G.slots.length + '/' + curSlotMax() + ' DEPLOYED', LW/2, LH - 9);  ctx.restore();
 }
 
 function updateLayoutHint(){
   if(!G) return;
   var lab = $('layoutSel'), hint = $('layoutHint');
   if(G.sel >= 0 && G.slots[G.sel]){
-    if(lab) lab.textContent = UNITS[G.slots[G.sel].t].name + ' 이동 중 \u2014 타일 탭';
-    if(hint) hint.textContent = '이동·교환할 타일을 탭하세요. 같은 유닛을 다시 탭하면 취소됩니다.';
+    var su = G.slots[G.sel];
+    if(lab) lab.textContent = UNITS[su.t].name + ' ' + starGlyph(starOf(su)) + ' 이동 중 \u2014 타일 탭';
+    if(hint) hint.textContent = starOf(su) < STAR_MAX
+      ? '같은 직업 \u00B7 같은 성급 유닛을 탭하면 ' + starGlyph(starOf(su) + 1) + ' 합체, 빈 타일이면 이동, 다른 유닛이면 교대.'
+      : '최고 성급(\u2605\u2605\u2605)입니다. 빈 타일이면 이동, 다른 유닛이면 교대.';
   } else {
     if(lab) lab.textContent = '유닛을 탭한 뒤 타일을 탭하세요';
-    if(hint) hint.textContent = G.slots.length ? '유닛을 탭해 선택하면 원하는 타일로 옮길 수 있습니다.' : '룰렛으로 유닛을 모집하면 이 맵에서 직접 배치할 수 있습니다.';
+    if(hint) hint.textContent = G.slots.length ? '유닛을 탭해 선택하면 원하는 타일로 옵길 수 있습니다. 같은 유닛을 다시 탭하면 취소.' : '룰렛으로 유닛을 모집하면 이 맵에서 직접 배치할 수 있습니다.';
   }
 }
 
@@ -3091,6 +3513,8 @@ function layoutTap(cx, cy){
   if(G.sel >= 0 && G.slots[G.sel]){
     var si = G.sel;
     if(occ === si){ G.sel = -1; renderSlots(); drawLayout(); return; }
+    /* 같은 직업·같은 성급이면 교대 대신 합체 */
+    if(occ >= 0 && canMerge(G.slots[si], G.slots[occ])){ mergeUnits(si, occ); return; }
     var oldTile = G.slots[si].tile;
     G.slots[si].tile = ti;
     if(occ >= 0) G.slots[occ].tile = oldTile;
@@ -3476,26 +3900,33 @@ function betDouble(){
 function placeUnit(){
   if(!G || !G.pending) return;
   var p = G.pending, U = UNITS[p.t];
+  var pStar = starOf(p);
   var max = curSlotMax();
   var same = -1, replaced = false;
-  for(var i=0;i<G.slots.length;i++){ if(G.slots[i].t === p.t){ same = i; break; } }
+  /* 같은 직업·같은 성급이 있으면 한 단계 위 성급으로 합체 */
+  for(var i=0;i<G.slots.length;i++){
+    if(G.slots[i].t === p.t && starOf(G.slots[i]) === pStar && pStar < STAR_MAX){ same = i; break; }
+  }
   if(same >= 0){
     var u = G.slots[same];
+    u.star = starOf(u) + 1;
     u.merges = (u.merges||0) + 1;
     u.mult = Math.max(u.mult, p.mult);
     G.lastPop = same;
-    toast(U.name + ' 합체! 공격력 +60%', 'good');
+    G.mergePulse = same;
+    toast(U.name + ' ' + starGlyph(starOf(u)) + ' 합체! 공격력 \u00D7' + starDmgMul(starOf(u)), 'gold');
+    sfx('fusion');
   } else if(G.slots.length < max){
-    G.slots.push({ t:p.t, mult:p.mult, merges:0, tile:freeTileFor({t:p.t}) });
+    G.slots.push({ t:p.t, mult:p.mult, star:pStar, merges:0, tile:freeTileFor({t:p.t}) });
     G.lastPop = G.slots.length - 1;
     toast(U.name + ' \u00D7' + p.mult + ' 배치', 'good');
   } else {
     var wi = 0, wp = Infinity;
     for(var j=0;j<G.slots.length;j++){ var w = unitPower(G.slots[j]); if(w < wp){ wp = w; wi = j; } }
     var keepTile = G.slots[wi].tile;
-    G.slots[wi] = { t:p.t, mult:p.mult, merges:0, tile: keepTile };
+    G.slots[wi] = { t:p.t, mult:p.mult, star:pStar, merges:0, tile: keepTile };
     G.lastPop = wi; replaced = true;
-    toast('슬롯이 가득 차 가장 약한 유닛을 교체했습니다', 'gold');
+    toast('부대가 가득 차 가장 약한 유닛을 교체했습니다', 'gold');
   }
   G.pending = null;
   G.phase = G.spinsLeft > 0 ? 'idle' : 'ready';
@@ -3802,7 +4233,7 @@ function startBattle(){
   setupArena();
   renderBattlePanel();
   updateHud();
-  if($('btnSpeed')) $('btnSpeed').textContent = '\u00D71';
+  if($('btnSpeed')){ $('btnSpeed').textContent = '\u00D71'; $('btnSpeed').classList.remove('on'); }
   lastTs = now();
   if(rafBattle) cancelAnimationFrame(rafBattle);
   rafBattle = requestAnimationFrame(battleLoop);
@@ -3847,9 +4278,10 @@ function stepBattle(dt){
     var U = UNITS[u.t], p = unitPos(u, i);
     var tgt = nearestEnemy(p.x, p.y, U.range + 8);
     if(!tgt) continue;
-    u.cd = U.cd;
+    u.cd = unitCd(u);
     u.kick = 1;
     u.atkCount = (u.atkCount || 0) + 1;
+    u.atkTotal = (u.atkTotal || 0) + 1;
     var SK = SKILLS[u.t];
     if(SK && u.atkCount >= SK.every){
       /* 시그니처 스킬 발동 — 카운트 리셋 */
@@ -3940,9 +4372,28 @@ function enemiesInRadius(x, y, r, exclude){
   return out;
 }
 
+var BOSS_WARN_T = 0;
+/* 보스 경고 배너 + 가벼운 화면 흔들림 */
+function bossAlert(){
+  var el = $('bossWarn');
+  if(el){
+    el.classList.remove('hidden');
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  }
+  shake = Math.max(shake, 12);
+  sfx('boss');
+  if(BOSS_WARN_T){ clearTimeout(BOSS_WARN_T); BOSS_WARN_T = 0; }
+  BOSS_WARN_T = setTimeout(function(){
+    BOSS_WARN_T = 0;
+    var w = $('bossWarn'); if(w) w.classList.add('hidden');
+  }, 2100);
+}
+
 function spawnEnemy(kind){
   var E = ETYPES[kind], b = enemyBase(G.round);
-  var spd = b.spd * E.spd * rr(0.94, 1.06);
+  var spd = b.spd * E.spd * rr(0.94, 1.06) * ((G && G.enemySpd) || 1);
   var backmost = 0;
   for(var i=0;i<G.enemies.length;i++){
     var en = G.enemies[i];
@@ -3959,34 +4410,35 @@ function spawnEnemy(kind){
     loot: b.loot * E.loot,
     bob: rr(0,6), hitT: 0, dead:false, kb:0, flash:0, spawnT: 0.34, atkT: 0, slowT: 0
   });
+  if(kind === 'boss') bossAlert();
 }
 
 function fireUnit(u, U, p, tgt, dmg){
   var ox = p.x + 16, oy = p.y - 14;
   if(U.kind === 'melee'){
-    damageEnemy(tgt, dmg);
+    damageEnemy(tgt, dmg, false, u.t);
     G.fx.push({ type:'slash', x: tgt.x, y: tgt.y, life:0.2, max:0.2, color:U.color, flip: Math.random()<0.5?1:-1 });
     G.fx.push({ type:'dieburst', x: tgt.x, y: tgt.y, life:0.28, max:0.28, r: 26, color:'#ffd76b' });
     sfx('hit');
   } else if(U.kind === 'shot'){
-    G.shots.push({ type:'card', x:ox, y:oy, tx:tgt.x, ty:tgt.y, spd:720, dmg:dmg, target:tgt, color:U.color, tr:[], spin: rr(-0.5,0.5) });
+    G.shots.push({ type:'card', x:ox, y:oy, tx:tgt.x, ty:tgt.y, spd:720, dmg:dmg, target:tgt, color:U.color, tr:[], spin: rr(-0.5,0.5), src:u.t });
   } else if(U.kind === 'frost'){
     /* 빙결 저격: 얼음 파편을 날려 맞은 적을 느리게 만든다 */
     G.shots.push({ type:'frost', x:ox, y:oy, tx:tgt.x, ty:tgt.y, spd:620, dmg:dmg, target:tgt,
-                   color:U.color, color2:'#e8ffff', tr:[], chill:0.5 });
+                   color:U.color, color2:'#e8ffff', tr:[], chill:0.5, src:u.t });
   } else if(U.kind === 'chain'){
     var pts = [{x:ox, y:oy}], hit = [tgt], prev = tgt;
     pts.push({x:tgt.x, y:tgt.y});
     var extra = enemiesInRadius(tgt.x, tgt.y, 130, tgt);
     for(var i=0;i<extra.length && i<2;i++){ pts.push({x:extra[i].x, y:extra[i].y}); hit.push(extra[i]); }
-    for(var j=0;j<hit.length;j++) damageEnemy(hit[j], dmg * Math.pow(0.72, j), true);
+    for(var j=0;j<hit.length;j++) damageEnemy(hit[j], dmg * Math.pow(0.72, j) * boltMul(hit[j]), true, u.t);
     G.fx.push({ type:'chain', pts:pts, life:0.19, max:0.19, color:U.color });
     G.fx.push({ type:'dieburst', x: tgt.x, y: tgt.y, life:0.24, max:0.24, r: 20, color:'#b06bff' });
   } else if(U.kind === 'aoe'){
     var dist = Math.abs(tgt.x - ox);
     G.shots.push({
       type:'shell', x0:ox, y0:oy, x1:tgt.x, y1:tgt.y, t:0,
-      dur: clamp(dist/560, 0.22, 0.7), dmg:dmg, aoe: U.aoe, color:U.color, tr:[]
+      dur: clamp(dist/560, 0.22, 0.7), dmg:dmg, aoe: unitAoe(u), color:U.color, tr:[], src:u.t
     });
   }
 }
@@ -3995,10 +4447,10 @@ function fireUnit(u, U, p, tgt, dmg){
 function skillOf(t){ return SKILLS[t] || null; }
 
 /* 스킬 피해를 기록하며 적용 (테스트/밸런스 검증용) */
-function dealSkillDamage(e, dmg, rec){
+function dealSkillDamage(e, dmg, rec, src){
   if(!e || e.dead) return 0;
   var before = Math.max(0, e.hp);
-  damageEnemy(e, dmg);
+  damageEnemy(e, dmg, true, src);
   var dealt = Math.min(before, dmg);
   if(rec){ rec.hits++; rec.dmg += dealt; }
   return dealt;
@@ -4047,7 +4499,7 @@ function skillSword(u, U, p, tgt, base, rec){
   if(!list.length && tgt && !tgt.dead) list.push(tgt);
   for(var j=0;j<list.length;j++){
     var en = list[j];
-    dealSkillDamage(en, base * 1.8, rec);
+    dealSkillDamage(en, base * 1.8, rec, 'sword');
     en.kb = Math.min(34, (en.kb||0) + 22);
     spawnSparks(en.x, en.y, 6, SK.color2);
   }
@@ -4082,7 +4534,7 @@ function skillArcher(u, U, p, tgt, base, rec){
     var spread = (k - 1) * 18;
     G.shots.push({ type:'card', x:ox, y:oy + spread*0.5, tx: tg.x, ty: tg.y + spread, spd: 780,
       dmg: base * 0.9, target: tg, color: SK.color, trailCol: SK.color2,
-      spin: rr(-0.8,0.8), fan: 1, rec: rec });
+      spin: rr(-0.8,0.8), fan: 1, rec: rec, src: 'archer' });
   }
   rec.targets = targets.length;
   G.fx.push({ type:'cardfan', x:ox, y:oy, life:0.3, max:0.3, color:SK.color, color2:SK.color2 });
@@ -4112,9 +4564,9 @@ function skillMage(u, U, p, tgt, base, rec){
     pts.push({ x: best.x, y: best.y - 6 });
     prev = best;
   }
-  dealSkillDamage(chain[0], base * 1.3, rec);
+  dealSkillDamage(chain[0], base * 1.3 * boltMul(chain[0]), rec, 'mage');
   for(var j=1;j<chain.length;j++){
-    dealSkillDamage(chain[j], base * 0.8, rec);
+    dealSkillDamage(chain[j], base * 0.8 * boltMul(chain[j]), rec, 'mage');
     chain[j].slowT = 0.6;
     spawnSparks(chain[j].x, chain[j].y, 5, SK.color2);
   }
@@ -4147,7 +4599,7 @@ function skillFrost(u, U, p, tgt, base, rec){
   var list = enemiesInRadius(cx, cy, R, null);
   for(var i=0;i<list.length;i++){
     var e = list[i];
-    dealSkillDamage(e, base * 1.5, rec);
+    dealSkillDamage(e, base * 1.5, rec, 'frost');
     e.slowT = Math.max(e.slowT || 0, 1.8);      /* 강한 빙결 감속 */
     spawnSparks(e.x, e.y, 5, SK.color2);
   }
@@ -4192,17 +4644,20 @@ function skillShadow(u, U, p, tgt, base, rec){
       if(!best) break;
     }
     if(hitList.indexOf(best) < 0) hitList.push(best);
-    dealSkillDamage(best, base * 0.8, rec);
+    dealSkillDamage(best, base * 0.8, rec, 'shadow');
   }
   rec.targets = hitList.length;
-  G.fx.push({ type:'shadowflurry', x:best.x, y:best.y, life:0.34, max:0.34, color:SK.color, color2:SK.color2 });
-  spawnSparks(best.x, best.y, 14, SK.color2);
+  /* 마지막 타격 대상 기준 VFX — 5연격 중 대상이 모두 쓰러지면 best 가 null 이 되므로 별도 보관 */
+  var focus = hitList.length ? hitList[hitList.length - 1] : null;
+  if(!focus) return;
+  G.fx.push({ type:'shadowflurry', x:focus.x, y:focus.y, life:0.34, max:0.34, color:SK.color, color2:SK.color2 });
+  spawnSparks(focus.x, focus.y, 14, SK.color2);
   for(var s2=0;s2<10;s2++){
-    G.fx.push({ type:'shard', x: best.x + rr(-16,16), y: best.y + rr(-16,16),
+    G.fx.push({ type:'shard', x: focus.x + rr(-16,16), y: focus.y + rr(-16,16),
                 vx: rr(-240,240), vy: rr(-200,120), life:0.34, max:0.34,
                 color:(s2%2 ? SK.color2 : SK.color), size: rr(2,4), rot: rr(0,6) });
   }
-  addPop(best.x, best.y - 52, '\uCD5C\uD6C4!', SK.color2, 14);
+  addPop(focus.x, focus.y - 52, '\uCD5C\uD6C4!', SK.color2, 14);
   shake = Math.max(shake, 5);
 }
 
@@ -4239,7 +4694,7 @@ function jackpotBlast(x, y, aoe, dmg, rec){
     if(e.dead) continue;
     var dx = e.x - x, dy = e.y - y;
     if(dx*dx + dy*dy <= aoe*aoe){
-      dealSkillDamage(e, dmg, rec);
+      dealSkillDamage(e, dmg, rec, 'cannon');
       e.kb = Math.min(30, (e.kb||0) + 18);
     }
   }
@@ -4254,8 +4709,8 @@ function updateShots(dt){
       var step = s.spd * dt;
       if(d <= step + 8){
         if(s.target && !s.target.dead){
-          if(s.rec){ dealSkillDamage(s.target, s.dmg, s.rec); }
-          else damageEnemy(s.target, s.dmg);
+          if(s.rec){ dealSkillDamage(s.target, s.dmg, s.rec, s.src); }
+          else damageEnemy(s.target, s.dmg, false, s.src);
           if(s.chill){ s.target.slowT = Math.max(s.target.slowT || 0, s.chill); }
           spawnSparks(s.target.x, s.target.y, 4, s.color2 || s.color);
         }
@@ -4306,20 +4761,27 @@ function explode(x, y, r, dmg, color){
   for(var i=0;i<list.length;i++) damageEnemy(list[i], dmg);
 }
 
-function damageEnemy(e, dmg, silent){
-  if(!e || e.dead) return;
-  var crit = (dmg >= e.maxHp * 0.65) || (e.kind === 'boss' && dmg >= e.maxHp * 0.22);
+function damageEnemy(e, dmg, silent, src){
+  if(!e || e.dead || !(dmg > 0)) return;
+  var uc = (src && UNITS[src]) ? UNITS[src].color : null;
+  /* 암살단 시너지 — 검객·암살자의 공격은 30% 확률로 치명타 */
+  var synCrit = false;
+  if(src && (src === 'sword' || src === 'shadow') && synOn('assassins') && Math.random() < 0.30){
+    dmg *= 1.8;
+    synCrit = true;
+  }
+  var crit = synCrit || (dmg >= e.maxHp * 0.65) || (e.kind === 'boss' && dmg >= e.maxHp * 0.22);
   e.hp -= dmg;
   e.hitT = 0.09;
   e.kb = Math.min(10, 3 + dmg * 0.05);
   if(e.spawnT > 0) e.spawnT = 0;
   spawnSparks(e.x, e.y, crit ? 8 : 3, ETYPES[e.kind].color);
   if(crit){
-    addPop(e.x + rr(-4,4), e.y - 34, 'CRIT! ' + Math.round(dmg), '#ffe066', 15, true);
+    addPop(e.x + rr(-4,4), e.y - 36, 'CRIT! ' + Math.round(dmg), '#ffe066', synCrit ? 19 : 16, true);
     shake = Math.max(shake, 5);
     sfx('crit');
   } else {
-    addPop(e.x + rr(-7,7), e.y - 28, Math.round(dmg), silent ? '#eaf6ff' : '#ffffff', 12);
+    addPop(e.x + rr(-7,7), e.y - 28, Math.round(dmg), uc || (silent ? '#eaf6ff' : '#ffffff'), uc ? 13 : 12);
     if(!silent) sfx('hit');
   }
   if(e.kind === 'boss') shake = Math.max(shake, 4);
@@ -4353,6 +4815,7 @@ function dropChanceFor(e){
   var c = (LOOT_DROP.perRound / Math.max(1, n)) * (LOOT_DROP.typeW[e.kind] || 1);
   c *= 1 + 0.08 * (S.up ? S.up.loot : 0);                 /* 전리품 탐지: 드랍률도 조금 오른다 */
   if(S.traits && S.traits.phantom) c *= 1.5;
+  if(G && G.dropMul) c *= G.dropMul;                     /* 악마의 계약(질주): 드랍률 ×2 */
   return clamp(c, 0, 1);
 }
 function dropBaseFor(e){
@@ -4652,6 +5115,16 @@ function drawUnits(ctx){
       blitSpr(ctx, set, ft, ux + lunge, p.y + 32, sc, { white:true, alpha: Math.min(.85, u.skFlash) });
     }
     /* 배율 뱃지 */
+    var stU = starOf(u);
+    if(stU > 1){
+      ctx.save();
+      ctx.font = '900 9px ' + PIXFONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = stU >= 3 ? '#ff8fe0' : '#ffe066';
+      ctx.globalAlpha = .95;
+      ctx.fillText(starGlyph(stU), ux, p.y - 66);
+      ctx.restore();
+    }
     if(u.mult > 1){
       var txt = '\u00D7' + u.mult;
       ctx.save();
@@ -5095,7 +5568,7 @@ function renderBattlePanel(){
     var R = rarityOf(u.t);
     h += '<div class="bp-unit" style="--sk:' + R.color + '" title="' + R.name + ' 등급"><img src="' + (U.imgUrl||'') + '" alt="">' +
       '<div><b style="color:' + R.color + '">' + U.name + '</b>' +
-      '<span>×' + u.mult + ' · ' + Math.round(unitDamage(u)) + (u.merges ? ' (+' + u.merges + ')' : '') + '</span>' +
+      '<span>×' + u.mult + ' · ' + Math.round(unitDamage(u)) + (starOf(u) > 1 ? ' ' + starGlyph(starOf(u)) : '') + '</span>' +
       (SK ? '<div class="bp-chg" data-chg="' + i + '" title="' + SK.name + ' · 공격 ' + SK.every + '회마다">' + pips + '</div>' : '') +
       '</div></div>';
   }
@@ -5136,6 +5609,11 @@ function updateHud(){
   if($('barrierFill')) $('barrierFill').style.width = (clamp(G.hull/G.hullMax,0,1)*100).toFixed(1) + '%';
   if($('barrierText')) $('barrierText').textContent = Math.max(0, Math.ceil(G.hull)) + ' / ' + G.hullMax;
   if($('hudFever')) $('hudFever').classList.toggle('hidden', !G.fever);
+  var cp = $('hudContractPill');
+  if(cp){
+    if(G.contractName){ cp.style.display = ''; if($('hudContractName')) $('hudContractName').textContent = G.contractName; }
+    else cp.style.display = 'none';
+  }
   document.body.classList.toggle('fever', !!G.fever);
   var bw = $('battleWrap'); if(bw) bw.classList.toggle('fever', !!G.fever);
   syncCharge();
@@ -5155,7 +5633,7 @@ function endBattle(win){
   var seed = G.seed, payout = 0, bonus = 0, bonusGrade = null;
   if(win && seed > 0){ payout = Math.round(seed * SEED_PAYOUT); S.chips += payout; }
   if(win){
-    var L = rollLoot((14 + 7*G.round) * lootMult());
+    var L = rollLoot((14 + 7*G.round) * lootMult() * (G.rewardMul || 1));
     bonus = L.amount; bonusGrade = L.grade;
     S.chips += bonus;
     S.best = Math.max(S.best, G.round);
@@ -5293,7 +5771,8 @@ function bindAll(){
   bind('btnStart','click', function(){ sfx('tick'); startRun(S.round); });
   bind('btnMute','click', function(){
     S.muted = !S.muted; save(); syncTop();
-    if(!S.muted){ ensureAudio(); sfx('up'); }
+    if(!S.muted){ ensureAudio(); sfx('up'); bgmStart(); }
+    else bgmStop();
   });
   bind('btnReset','click', resetAll);
   bind('vaultMinus','click', function(){ vaultAdd(-1); });
@@ -5323,6 +5802,8 @@ function bindAll(){
 
   var sr = $('slotsRow');
   if(sr && sr.addEventListener) sr.addEventListener('click', function(ev){
+    var sell = closestAttr(ev.target, sr, 'data-sell');
+    if(sell){ ev.preventDefault(); sellUnit(parseInt(sell.getAttribute('data-sell'), 10)); return; }
     var t = closestAttr(ev.target, sr, 'data-idx');
     if(!t) return;
     selectUnit(parseInt(t.getAttribute('data-idx'), 10));
@@ -5353,8 +5834,12 @@ function bindAll(){
   bind('btnToHub','click', function(){ G = null; showScreen('hub'); });
   bind('btnSpeed','click', function(){
     if(!G) return;
-    G.speed = G.speed === 1 ? 2 : (G.speed === 2 ? 3 : 1);
-    if($('btnSpeed')) $('btnSpeed').textContent = '×' + G.speed;
+    G.speed = (G.speed === 2) ? 1 : 2;
+    if($('btnSpeed')){
+      $('btnSpeed').textContent = '×' + G.speed;
+      $('btnSpeed').classList.toggle('on', G.speed === 2);
+    }
+    sfx('tick');
   });
   bind('btnBattleRetreat','click', function(){
     if(!G || G.phase !== 'battle'){ G = null; showScreen('hub'); return; }
@@ -5380,6 +5865,13 @@ function bindAll(){
   });
   bind('btnDealDecline','click', declineDeal);
 
+  var cl = $('contractList');
+  if(cl && cl.addEventListener) cl.addEventListener('click', function(ev){
+    var t = closestAttr(ev.target, cl, 'data-contract');
+    if(t) applyContract(t.getAttribute('data-contract'));
+  });
+  bind('btnContractDecline','click', declineContract);
+
   var ag = $('archGrid');
   if(ag && ag.addEventListener) ag.addEventListener('click', function(ev){
     var t = closestAttr(ev.target, ag, 'data-arch');
@@ -5396,6 +5888,7 @@ function bindAll(){
     });
     window.addEventListener('pointerdown', function once(){
       ensureAudio();
+      bgmStart();
       try{ window.removeEventListener('pointerdown', once); }catch(e){}
     });
   }
@@ -5443,7 +5936,9 @@ window.SOB = {
          RARITY:RARITY, RARITY_ORDER:RARITY_ORDER, LOOT_DROP:LOOT_DROP,
          HP_BASE:HP_BASE, HP_MUL:HP_MUL, HP_RAMP_FROM:HP_RAMP_FROM, HP_RAMP_STEP:HP_RAMP_STEP,
          WAVE_BASE:WAVE_BASE, WAVE_PER_ROUND:WAVE_PER_ROUND, WAVE_CAP:WAVE_CAP,
-         SEED_PAYOUT:SEED_PAYOUT, ETYPES:ETYPES },
+         SEED_PAYOUT:SEED_PAYOUT, ETYPES:ETYPES,
+         STAR_DMG:STAR_DMG, STAR_SELL:STAR_SELL, SELL_BASE:SELL_BASE, STAR_MAX:STAR_MAX,
+         SYN_DEFS:SYN_DEFS, CONTRACTS:CONTRACTS },
   api: {
     setArch: function(id){ S.arch = id; save(); },
     startRun: startRun,
@@ -5505,6 +6000,14 @@ window.SOB = {
     selState: function(){ return { pos:SEL.pos, idx:SEL.idx, win:SEL.win, built:SEL.built }; },
     selFold: selFold,
     spinNow: spinWheel,
+    /* 룰렛을 돌리지 않고 가중치대로 즉시 결과 처리 (자동 플레이/밸런스 검증용) */
+    fastSpin: function(){
+      if(!G || G.phase !== 'idle' || G.spinsLeft <= 0) return null;
+      var geom = wheelGeom(), r = Math.random() * geom.total, acc = 0, seg = geom.arr[0].seg;
+      for(var i=0;i<geom.arr.length;i++){ acc += geom.arr[i].w; if(r < acc){ seg = geom.arr[i].seg; break; } }
+      resolveSpin(seg);
+      return { kind: seg.kind, t: seg.t || null };
+    },
     upgradeCost: function(id, lvl){ var d=upDef(id); return d ? d.cost(lvl) : null; },
     upgradeTotal: function(id){ var d=upDef(id), t=0; if(!d) return 0; for(var i=0;i<d.max;i++) t+=d.cost(i); return t; },
     allUpgradeTotal: function(){ var t=0; for(var i=0;i<UPGRADES.length;i++) t+=SOB.api.upgradeTotal(UPGRADES[i].id); return t; },
@@ -5519,6 +6022,59 @@ window.SOB = {
     renderDeploy: renderDeploy,
     setupLayout: setupLayout,
     drawLayout: drawLayout,
+    dmg: function(i){ return (G && G.slots[i]) ? unitDamage(G.slots[i]) : null; },
+    fireProbe: function(i, slow){
+      if(!G || !G.slots[i]) return null;
+      var u = G.slots[i], U = UNITS[u.t];
+      var e = { kind:'tank', x:400, y:300, hp:1e9, maxHp:1e9, dead:false, spawnT:0, hitT:0, kb:0,
+                slowT:(slow||0), dist:0, segs:0, bob:0, x0:400 };
+      G.enemies.push(e);
+      var before = e.hp;
+      try{ fireUnit(u, U, unitPos(u, i), e, unitDamage(u)); }catch(err){ }
+      var dealt = before - e.hp;
+      var at = G.enemies.indexOf(e);
+      if(at >= 0) G.enemies.splice(at, 1);
+      return { dealt: dealt, kind: U.kind };
+    },
+    probeHits: function(src, n){
+      if(!G) return null;
+      var cnt = n || 200, crit = 0, pops = G.pops.length;
+      var e = { kind:'grunt', x:200, y:300, hp:1e12, maxHp:1e12, dead:false, spawnT:0, hitT:0, kb:0, slowT:0, dist:0 };
+      for(var i=0;i<cnt;i++){
+        damageEnemy(e, 10, true, src);
+      }
+      for(var k=pops;k<G.pops.length;k++){
+        var t = String(G.pops[k].txt || '');
+        if(t.indexOf('CRIT') === 0) crit++;
+      }
+      G.pops.length = pops;
+      return { crit: crit, n: cnt };
+    },
+    /* --- v5: 15칸 · 성급 · 합체 · 판매 · 시너지 --- */
+    slotMax: function(){ return curSlotMax(); },
+    slotMaxBase: function(){ return slotMax(); },
+    starOf: function(i){ return (G && G.slots[i]) ? starOf(G.slots[i]) : null; },
+    setStar: function(i, n){ if(G && G.slots[i]){ G.slots[i].star = clamp(n, 1, STAR_MAX); G.slots[i].merges = Math.max(0, (G.slots[i].star - 1)); } },
+    canMerge: function(a, b){ return !!(G && G.slots[a] && G.slots[b] && canMerge(G.slots[a], G.slots[b])); },
+    merge: function(a, b){ return mergeUnits(a, b); },
+    sell: function(i){ return sellUnit(i); },
+    sellPrice: function(i){ return (G && G.slots[i]) ? sellPrice(G.slots[i]) : 0; },
+    syn: function(){ return G ? JSON.parse(JSON.stringify(G.syn || {})) : {}; },
+    synDefs: function(){ return SYN_DEFS.slice(); },
+    unitCd: function(i){ return (G && G.slots[i]) ? unitCd(G.slots[i]) : null; },
+    openContract: openContract,
+    contracts: function(){ return contractPicks.map(function(c){ return c.id; }); },
+    applyContract: applyContract,
+    applyContractById: function(id){ contractPicks = CONTRACTS.slice(); return applyContract(id); },
+    declineContract: declineContract,
+    contractOpen: function(){ var e = $('overlayContract'); return !!(e && !e.classList.contains('hidden')); },
+    contractState: function(){ return G ? { name:G.contractName, tag:G.contractTag, atk:G.atkDeal, drop:G.dropMul, spd:G.enemySpd, reward:G.rewardMul, loot:G.lootDeal, luck:G.luckDeal, hullMax:G.hullMax, spins:G.spinsLeft } : null; },
+    speed: function(n){ if(G && n) G.speed = n; return G ? G.speed : null; },
+    pops: function(){ return G ? G.pops.map(function(p){ return { txt:p.txt, color:p.color, size:p.size, big:!!p.big }; }) : null; },
+    bossWarnVisible: function(){ var e = $('bossWarn'); return !!(e && !e.classList.contains('hidden')); },
+    bgm: function(){ return { on:BGM.on, state: AC ? AC.state : 'none', timer:!!BGM.timer }; },
+    bgmStart: bgmStart,
+    bgmStop: bgmStop,
     audio: function(){ return AC ? AC.state : 'none'; },
     sprites: function(){ var o={}; for(var k in SPR){ o[k] = SPR[k].f ? SPR[k].f.length : 0; } return o; },
     lab: buildSpriteLab,
@@ -5531,7 +6087,7 @@ window.SOB = {
     tapTile: layoutTap,
     autoPlace: autoPlace,
     spinsForRound: spinsForRound,
-    squad: function(){ return G ? G.slots.map(function(u){ return { t:u.t, mult:u.mult, merges:u.merges, tile:u.tile }; }) : null; },
+    squad: function(){ return G ? G.slots.map(function(u){ return { t:u.t, mult:u.mult, star:starOf(u), merges:u.merges, tile:u.tile, hits:(u.atkTotal||0) }; }) : null; },
     savedSquad: function(){ return JSON.parse(JSON.stringify(S.squad || [])); },
     saveSquad: persistSquad,
     pathLen: function(){ return PATH_LEN; },
