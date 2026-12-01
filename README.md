@@ -1,5 +1,25 @@
-올인 디펜스 (All-In Defense)
+# 올인 디펜스 (All-In Defense)
 
-A single-file HTML prototype, served with GitHub Pages.
+올인 디펜스 v2 — 다크 네온 카지노 로그라이트 디펜스. 단일 HTML 파일로 동작하는 게임입니다.
 
 - Play: https://jidaehan20-glitch.github.io/all-in-defense/
+- Preview (htmlpreview): https://htmlpreview.github.io/?https://github.com/jidaehan20-glitch/all-in-defense/blob/main/index.html
+
+## v2 업데이트 (Pixel Art Update)
+
+- **16비트 네온 픽셀 아트**: 모든 캐릭터·몬스터를 코드로 그린 스프라이트(24×24 / 32×32 / 40×40)로 교체.
+  idle / walk / attack / 피격(흰색 플래시) 프레임 애니메이션, `imageSmoothingEnabled = false`.
+  - 스테디 히어로(금빛 갬블러 나이트 · 검객), 카드 샤프(사수), 하이롤러 다이스 메이지(번개술사), 칩 캐논(포격수)
+  - 네온 슬라임 · 카지노 고블린 · 미믹 상자 · 피트 보스(왕관 + 오라)
+  - 수상한 딜러 초상화, 룰렛 세그먼트 픽셀 아이콘
+- **타격감**: 황금 주사위 · 네온 카드 투사체와 잔상, 픽셀 스파크/파편, 피격 화이트 플래시 + 넉백, 데미지 · CRIT! 팝업, 화면 흔들림.
+- **룰렛 · 피버 · 전리품 연출**: 회전 중 전구 점멸, 잭팟 코인/스타 샤워, 연패 피버 네온 테두리 펄스, 등급별 화면 플래시.
+- **Web Audio SFX**: 룰렛 틱, 카드/주사위 발사, 타격·크리티컬, 버스트, 잭팟 팡파르, 합성 차임, 피버, 보스 등장. HUD 🔊 토글로 음소거.
+- **모바일/데스크톱**: 픽셀 스프라이트 확대 렌더링, 전장 정보 패널, iPhone 세로 화면·데스크톱 레이아웃 대응.
+
+기존 v1 메커니즘(룰렛 소환 · 더블 업 · 시드머니 · 전리품 합성 · 성향 · 피버 · 딜러 거래 · 안전금고)은 수치 변경 없이 그대로 유지됩니다.
+
+## 개발 확인용
+
+- `index.html?lab=1` — 스프라이트 시트 확인 화면
+- `window.SOB.api` — 테스트/디버깅 훅 (게임 진행에는 영향 없음)
